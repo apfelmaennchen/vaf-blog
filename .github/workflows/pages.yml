@@ -29,8 +29,12 @@ jobs:
           sudo dpkg -i hugo.deb
       - id: pages
         uses: actions/configure-pages@v5
+      # Pages reports http:// until HTTPS is enforced; the site is only
+      # served over https (.dev), so links and canonical take https
       - name: Build
-        run: hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: hugo --gc --minify --baseURL "https://${BASE_URL#*://}/"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ./public
