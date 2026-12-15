@@ -3,7 +3,7 @@ title: "Why I built Visual Agent Forge, and a first pre-release"
 date: 2026-12-15
 tags: [visual agent forge, local models, workflows, release]
 image: "build-a-flow.png"
-draft: true
+draft: false
 ---
 
 In September I started a learning project: how far can local models go
