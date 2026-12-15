@@ -1,0 +1,39 @@
+# The address is set by the workflow (GitHub Pages or the custom domain)
+baseURL = "https://visualagentforge.dev/"
+locale = "en"
+title = "Visual Agent Forge: notes from the forge"
+enableRobotsTXT = true
+
+[params]
+  description = "Notes from building and using Visual Agent Forge: local models, workflows, measurements."
+  repo = "https://github.com/apfelmaennchen/VisualAgentForge"
+  # Comments through giscus (GitHub Discussions of the VAF repo): fill in
+  # the ids from https://giscus.app; empty ids show no comments
+  [params.giscus]
+    repo = "apfelmaennchen/VisualAgentForge"
+    repoId = ""
+    category = "Blog"
+    categoryId = ""
+
+[[menus.main]]
+  name = "Posts"
+  url = "/posts/"
+  weight = 1
+[[menus.main]]
+  name = "About"
+  url = "/about/"
+  weight = 2
+[[menus.main]]
+  name = "VAF on GitHub"
+  url = "https://github.com/apfelmaennchen/VisualAgentForge"
+  weight = 3
+
+[markup.goldmark.renderer]
+  unsafe = false
+[markup.highlight]
+  noClasses = true
+  style = "github"
+
+[outputs]
+  home = ["HTML", "RSS"]
+  section = ["HTML", "RSS"]
