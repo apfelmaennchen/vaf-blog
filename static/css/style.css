@@ -11,10 +11,14 @@
 body { margin: 0; background: var(--bg); color: var(--text);
   font: 18px/1.65 Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
 header.site, main, footer.site { max-width: 44rem; margin: 0 auto; padding: 0 1rem; }
-header.site { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline;
-  justify-content: space-between; padding-top: 1.5rem; padding-bottom: 1rem;
+header.site { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem;
+  justify-content: space-between; align-items: center; padding-top: 1.5rem; padding-bottom: 1rem;
   border-bottom: 1px solid var(--line); font-family: system-ui, sans-serif; font-size: .95rem; }
-header.site .brand { font-weight: 700; color: var(--text); text-decoration: none; }
+header.site .brand { font-weight: 700; color: var(--text); text-decoration: none;
+  display: inline-flex; align-items: center; gap: .6rem; }
+header.site .brand img { width: 40px; height: 40px; border-radius: 8px; }
+p.logo { text-align: center; margin: 0 0 1rem; }
+p.logo img { width: 100%; max-width: 340px; height: auto; border-radius: 12px; }
 header.site nav a { margin-left: 1rem; }
 header.site nav a:first-child { margin-left: 0; }
 main { padding-top: 1.5rem; padding-bottom: 3rem; }
