@@ -2,6 +2,7 @@
 title: "Why I built Visual Agent Forge, and a first pre-release"
 date: 2026-12-15
 tags: [visual agent forge, local models, workflows, release]
+image: "build-a-flow.png"
 draft: true
 ---
 
@@ -57,6 +58,8 @@ lines of example data, and a flow of its own drafts the flow, checks it
 (names, tool arguments, the fields each step gives, a review before every
 step that sends or deletes) and tries it on the example data before you
 take it over.
+
+![Build a flow beside the block editor: a real run with qwen3.8:27b for a morning inbox digest](build-a-flow.png)
 
 What I learned there is the most useful thing I can pass on so far:
 

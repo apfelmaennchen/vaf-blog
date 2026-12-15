@@ -2,6 +2,7 @@
 title: "Teaching a local model to draw a giraffe"
 date: 2026-12-22
 tags: [local models, svg, typst, agents, experiments]
+image: "img/10-giraffe-cloud-model-with-skill.png"
 draft: true
 ---
 

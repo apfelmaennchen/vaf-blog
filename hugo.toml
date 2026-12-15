@@ -7,6 +7,8 @@ enableRobotsTXT = true
 [params]
   description = "Notes from building and using Visual Agent Forge: local models, workflows, measurements."
   repo = "https://github.com/apfelmaennchen/VisualAgentForge"
+  # What a shared link of a page without an image of its own shows
+  image = "img/vaf-build-a-flow.png"
   # Comments through giscus (GitHub Discussions of the VAF repo): fill in
   # the ids from https://giscus.app; empty ids show no comments
   [params.giscus]
