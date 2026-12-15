@@ -13,7 +13,7 @@ enableRobotsTXT = true
   # the ids from https://giscus.app; empty ids show no comments
   [params.giscus]
     repo = "apfelmaennchen/VisualAgentForge"
-    repoId = ""
+    repoId = "R_kgDOT9c04g"
     category = "Blog"
     categoryId = ""
 
