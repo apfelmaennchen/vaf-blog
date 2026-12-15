@@ -1,11 +1,12 @@
 :root {
-  --bg: #fdfcfa; --text: #1d1d1f; --muted: #6b6b70; --line: #e3e1dc;
+  --bg: #ffffff; --text: #1d1d1f; --muted: #6b6b70; --line: #e3e1dc;
   --link: #1f5fa8; --code: #f2f0ec;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #17181a; --text: #e8e6e3; --muted: #9a9a9f; --line: #2e3033;
           --link: #7fb2f0; --code: #222428; }
   article img { background: #fff; }
+  p.logo img, header.site .brand img { mix-blend-mode: normal; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text);
@@ -18,7 +19,9 @@ header.site .brand { font-weight: 700; color: var(--text); text-decoration: none
   display: inline-flex; align-items: center; gap: .6rem; }
 header.site .brand img { width: 40px; height: 40px; border-radius: 8px; }
 p.logo { text-align: center; margin: 0 0 1rem; }
-p.logo img { width: 100%; max-width: 340px; height: auto; border-radius: 12px; }
+p.logo img { width: 100%; max-width: 340px; height: auto; border-radius: 12px; display: block; margin: 0 auto; }
+/* The logo is a JPEG on white: on the white page its near-white edges vanish */
+p.logo img, header.site .brand img { mix-blend-mode: multiply; }
 header.site nav a { margin-left: 1rem; }
 header.site nav a:first-child { margin-left: 0; }
 main { padding-top: 1.5rem; padding-bottom: 3rem; }
