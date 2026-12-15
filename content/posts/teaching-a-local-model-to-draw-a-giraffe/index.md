@@ -1,6 +1,6 @@
 ---
 title: "Teaching a local model to draw a giraffe"
-date: 2026-12-13
+date: 2026-12-22
 tags: [local models, svg, typst, agents, experiments]
 draft: true
 ---
