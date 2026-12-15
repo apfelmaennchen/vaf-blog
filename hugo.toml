@@ -15,7 +15,7 @@ enableRobotsTXT = true
     repo = "apfelmaennchen/VisualAgentForge"
     repoId = "R_kgDOT9c04g"
     category = "Blog"
-    categoryId = ""
+    categoryId = "DIC_kwDOT9c04s4DNTQn"
 
 [[menus.main]]
   name = "Posts"
