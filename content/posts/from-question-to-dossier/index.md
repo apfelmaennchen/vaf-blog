@@ -122,4 +122,4 @@ Give it a topic as a question with exclusions, and four to six short
 queries. When it is done, run *Synthesize documents* on the same folder
 with your focus question.
 
-Next post: how these two flows were built, by a flow that builds flows.
+Next post: [how these two flows were built](../build-a-flow/), by a flow that builds flows.
