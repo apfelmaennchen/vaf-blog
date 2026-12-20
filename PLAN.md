@@ -2,10 +2,13 @@
 
 Short posts; a bigger subject becomes a series. Drafts are in `content/posts/` with `draft: true`.
 
-## Published / drafted
-- Why I built Visual Agent Forge, and a first pre-release (draft)
-- Teaching a local model to draw a giraffe (draft)
-- Which local model for your agents? Measure it on your own computer (`vaf bench`, draft)
+## Order
+1. Why I built Visual Agent Forge, and a first pre-release
+2. From a question to a dossier: Collect sources and Synthesize documents (draft)
+3. How those flows were built: Build a flow
+4. Which local model for your agents? Measure it on your own computer (`vaf bench`, draft)
+
+Later: Teaching a local model to draw a giraffe (draft).
 
 ## Benchmarks (each with how to run it yourself)
 1. Measure your own models: `vaf bench` (drafted)
