@@ -11,8 +11,9 @@ Ever tried to get a local model to summarize a whole book? I did, with
 agent on gemma4:26b, a file tool to read with, and the request "main
 themes, characters and their roles".
 
-Its first answer was to offer me a flow for that. Fair enough: that
-flow is what this post is about. I told it to read the book itself.
+Its first answer was to suggest running a flow that comes with VAF
+instead. Fair enough: that flow is what this post is about. I told it
+to read the book itself.
 
 **With a 32k context**, it read the opening and chapters 1, 5 and 10.
 That's about 15 % of the book. Then it wrote a confident summary of the
@@ -199,7 +200,9 @@ The flow on *Frankenstein*, on my computer (a Ryzen AI Max with 64 GB):
 | qwen4 | 10 min 14 s | the richest, with real quotes; one line given to the wrong speaker |
 
 Yes, the 26B is twice as fast as the 12B. It's a mixture of experts with
-only 4B parameters active per token. qwen4 is slow because it writes
+only 4B parameters active per token. qwen4 is bigger still: about 56B in
+Ollama's Q4 build, also a mixture of experts, judging by its pace with
+about 3B active (Ollama doesn't say). It isn't slow per token; it writes
 twice as much per part, so its overview has twice as much to read.
 
 How small can you go? gemma4:e4b runs on computers with 8 to 16 GB. It
@@ -214,8 +217,10 @@ Two more things matter more than the model:
 
 - **Portion size against context.** 4,700-token portions suit a 32k
   context. Smaller context, smaller portions.
-- **The same model and context size in every step.** Otherwise Ollama
-  reloads the model between calls, and with 44 calls that adds up.
+- **Don't switch models back and forth.** Ollama reloads a model when
+  the model or the context size changes. The split above reloads once,
+  before the overview, which is fine. Alternating models inside the loop
+  would reload 43 times.
 
 The summarizer runs without thinking, at temperature 0.3. "Say what this
 text says" doesn't need much thinking.
@@ -230,7 +235,8 @@ vaf examples add text
 
 Grab *Frankenstein* as an EPUB from Project Gutenberg, drop it into a
 knowledge folder and index it (*Knowledge*). Start *Summarize a
-document* from the Flows view with the file's path and a focus.
+document* from the Flows view with the file's path, as *Knowledge ›
+Files* shows it (e.g. `books/pg84-images-3.epub`), and a focus.
 
 Then ask a chat agent for the same summary, and look at its tool calls.
 How much of the book did it actually read?
