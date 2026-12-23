@@ -51,26 +51,35 @@ of the calls before, so none of them gets slower as the book goes on.
 
 ## What the chunker does for the summary
 
-Most chunkers cut a text every N tokens, often with some overlap, and
-forget where a piece came from. VAF's chunker was built for the
-knowledge search, but three of its choices are what make the parts of a
+Most off-the-shelf chunkers cut a text every N characters or tokens,
+with some overlap so a sentence cut in two appears in both halves, and
+keep at best a page number. VAF's chunker was built to do better than
+that for the knowledge search, and the same choices make the parts of a
 summary work:
 
-- **It knows the headings.** The book is first turned into Markdown: an
-  EPUB keeps its chapters, a PDF gets its headings back from the font
-  size, and a line that is only bold text becomes a heading. The chunker
-  then cuts at headings, tables and paragraphs, and every chunk keeps
-  its heading path ("Chapter 3 › The
-  Storm"). That is where the part titles come from, and why a part is
-  a chapter or a piece of one, not a random 4,700 tokens.
+- **It cuts along the structure, not at a count.** The book is first
+  turned into Markdown: an EPUB keeps its chapters, a PDF gets its
+  headings back from the font size, and a line that is only bold text
+  becomes a heading. The chunker then reads that Markdown as blocks
+  (paragraphs, lists, tables, code) and fills a chunk with whole blocks
+  up to about 260 tokens. A heading always starts a new chunk, so no
+  chunk holds the end of one chapter and the start of the next. A
+  paragraph is not cut to fill a chunk; only a block too large for any
+  chunk is split, at its line breaks, and its pieces join the text
+  around them (a long quote stays with its "— Carl Sagan"). A large
+  table is split into pieces that each repeat the header row.
+- **Every chunk knows where it is.** Each one keeps its heading path
+  ("Chapter 3 › The Storm"). That is where the part titles come from,
+  and why a part is a chapter or a piece of one, not a random 4,700
+  tokens.
 - **It cleans before it cuts.** Running headers and footers of a PDF
   ("page 3/10", the book's title on every page), link URLs and footnote
   marks are gone before the text is chunked. Without that, every part
   would carry a few dozen lines of noise, and a small model summarizes
   noise as faithfully as the story.
-- **No overlap.** Chunks do not repeat the end of the one before. For the
-  search, an overlap of 80 tokens made 23 % more chunks and worse
-  results on our test set. For a summary it would mean every part starts
+- **No overlap.** When chunks end between whole blocks, there is little
+  to repeat, and overlap hurt: for the search, 80 tokens of it made 23 %
+  more chunks and worse results on our test set. For a summary it would mean every part starts
   with text the part before already summarized.
 
 The size, about 260 tokens, was measured for the search, on Wikipedia
