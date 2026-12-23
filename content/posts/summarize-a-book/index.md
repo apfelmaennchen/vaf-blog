@@ -187,11 +187,18 @@ with 64 GB):
 | Model | Time | The overview |
 |---|---|---|
 | gemma4:e4b | 2 min 51 s | in order and fairly complete, but never names Victor ("the narrator", "the creator"), one pair of events reversed, the focus on themes mostly gone |
-| gemma4:26b | 4 min 23 s | the best: every main character with their role, the themes, the frame story; one garbled quote |
+| gemma4:26b | 4 min 23 s | every main character with their role, the themes, the frame story; one garbled quote |
 | gemma4:12b | 8 min 19 s | good, but leaves out Elizabeth's death |
+| qwen4 | 10 min 14 s | the richest, with real quotes from the book, and it names the license parts as no narrative; but it gives a line of Victor's to the creature |
 
 gemma4:26b is a mixture of experts with 4B parameters active per token,
-so it is both bigger and faster than the 12B.
+so it is both bigger and faster than the 12B. qwen4 wrote part
+summaries twice as long as the others, so its overview call read 22,000
+tokens instead of 10,000 and took a minute. Its mistake is the same kind
+as the garbled quote: the part summary of Letter 4 says correctly that
+*the stranger* (Victor) calls people "unfashioned creatures, but half
+made up"; the overview made it *the creature*. Between "stranger" and
+"creature" the merge lost who was speaking.
 
 How small can you go? gemma4:e4b, a model for computers with 8 to 16
 GB, read the whole book in under three minutes and got the plot right
