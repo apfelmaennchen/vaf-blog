@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 248" width="720" height="248" role="img" aria-labelledby="t d">
+<title id="t">How much of Frankenstein was read</title>
+<desc id="d">Share of the book read before summarizing, gemma4:26b: chat with 32k context 15 percent, chat with 128k context 55 percent, the flow 100 percent.</desc>
+<style>text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#191919}.m{fill:#666666}</style>
+<rect width="720" height="248" fill="#ffffff"/>
+<text x="16" y="30" font-size="18" font-weight="600">How much of <tspan font-style="italic">Frankenstein</tspan> was read</text>
+<text x="16" y="52" font-size="13" class="m">gemma4:26b, share of the book’s 438,820 characters read before the summary</text>
+<text x="238" y="94" font-size="14" text-anchor="end">Chat, 32k context</text>
+<path d="M250,78 h52.2 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-52.2 Z" fill="#257de0"/>
+<text x="314.2" y="94" font-size="14" font-weight="600">15 %</text>
+<text x="250" y="116" font-size="12" class="m">the rest told from memory when asked</text>
+<text x="238" y="146" font-size="14" text-anchor="end">Chat, 128k context</text>
+<path d="M250,130 h203.9 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-203.9 Z" fill="#257de0"/>
+<text x="465.9" y="146" font-size="14" font-weight="600">55 %</text>
+<text x="250" y="168" font-size="12" class="m">chapters 3–4, 8–10, 19–23 skipped</text>
+<text x="238" y="198" font-size="14" text-anchor="end">Flow, Summarize a document</text>
+<path d="M250,182 h376.0 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-376.0 Z" fill="#257de0"/>
+<text x="638.0" y="198" font-size="14" font-weight="600">100 %</text>
+<text x="250" y="220" font-size="12" class="m">every part, 43 calls</text>
+<line x1="250" y1="70" x2="250" y2="220" stroke="#c8c8c8" stroke-width="1"/>
+</svg>

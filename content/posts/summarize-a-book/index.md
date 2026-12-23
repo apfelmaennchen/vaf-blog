@@ -30,6 +30,8 @@ odd part: it *did* read chapter 17, where the creature demands a mate,
 and the mate still isn't in the summary. That's the turn the whole
 second half hangs on.
 
+![How much of Frankenstein was read: the chat with a 32k context 15 %, with a 128k context 55 %, the flow 100 %](how-much-was-read.svg)
+
 So a famous book is a bad test for reading. But it's a good warning.
 With your own report, contract or manuscript, there's no memory to fill
 the gaps. The skipped parts are just gone, and the summary sounds
