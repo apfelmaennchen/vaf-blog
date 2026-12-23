@@ -179,6 +179,45 @@ That is close to what a search query does, with one difference: the
 whole book is still read. A focus makes the summary shorter, not
 blinder.
 
+## A book the models hardly know
+
+*Frankenstein* lets a model cheat. So I took a book few models will have
+seen: *Der kranke Hölderlin*, Wilhelm Waiblinger's account of the poet
+Friedrich Hölderlin in his years of illness (written in the 1820s), with
+an introduction by its editor from after 1909. It is German, from
+Projekt Gutenberg, and short: about 98,000 characters, 25,000 tokens.
+The same four ways:
+
+| Setup | Read | Time | What went wrong |
+|---|---|---|---|
+| chat, gemma4:26b, 32k | all, in 4 calls | 1 min 58 s | the carpenter's house in Nürtingen; the editor's introduction left out, the whole book given to Waiblinger; answered in English to a German request |
+| chat, gemma4:26b, 128k | all, in 3 calls | 1 min 5 s | the carpenter's house in Nürtingen |
+| flow, gemma4:26b | 7 parts | 1 min 10 s | a part summary takes the narrator for "the Baron" |
+| flow, qwen4 | 7 parts | 3 min 34 s | a part summary invents a "Baron von Im Hof" |
+
+Three things stand out.
+
+**When it fits, the chat reads it all.** Both chats read the whole book,
+and both summaries are good. That is the rule from above: map-reduce is
+for texts that do not fit.
+
+**Reading everything is not the same as getting it right.** Hölderlin
+lived his last 36 years in the house of a carpenter in Tübingen. The book
+does not put the town next to the carpenter, but it is all around: he is
+sent to the clinic in Tübingen, walks to a friend's garden at the town
+gate, visits the narrator's garden house on the Österberg. Nürtingen is his mother's town, and an
+editor's note mentions it. Both chats read all of that and still wrote
+Nürtingen. The flow, whose parts each see one stretch of the text, got
+it right with qwen4 and did not name a town with gemma4:26b.
+
+**Without memory, a misreading stays.** Hölderlin, in his illness,
+called his visitors "Herr Baron". Both flow runs took that for who the
+narrator is; qwen4 made a name of it. In *Frankenstein*, a model's memory
+would have caught such a slip. Here nothing does, and it reads just as
+plausible. The part summaries under the overview are what let you find
+it: the slip is in one part, and you can check that part against the
+book.
+
 ## Which models, and how small?
 
 The same flow, the same book and focus, on my computer (a Ryzen AI Max
