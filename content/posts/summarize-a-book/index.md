@@ -5,16 +5,36 @@ tags: [flows, summaries, knowledge base, local models]
 draft: true
 ---
 
-Have you tried to summarize a book with a local model? Paste it into a
-chat and one of two things happens. Either the book does not fit the
-context and is cut off without a word, or it fits on paper and the model
-summarizes the first chapters and the last one and glosses over the
-middle. A 300-page book is about 120,000 tokens. A 12B model on a normal
-computer runs with 32,000.
+Have you tried to summarize a book with a local model? I gave
+*Frankenstein* (the Project Gutenberg EPUB, about 440,000 characters or
+110,000 tokens) to a chat agent on gemma4:26b, with a file tool to read
+it, and asked for the main themes and characters. (Its first answer was
+to offer the flow this post is about. I told it to read the book
+itself.)
 
-So the book has to be cut up. This post is about how VAF does that with
-the flow *Summarize a document*, what goes wrong when you merge the
-parts, and why a search over the book is not the answer.
+With a 32k context it read the opening, then chapters 1, 5 and 10, about
+15 % of the book, and wrote a confident summary of the whole novel. It
+did not say that it had skipped most of it. When I asked about the rest,
+it read chapter 11 and then described everything up to the last page:
+the creature's demand for a mate, the murders of Clerval and Elizabeth,
+the chase into the Arctic. It had not read any of that. It knew it,
+because every model has seen *Frankenstein* in training.
+
+With a 128k context it read more: five pieces of 48,000 characters,
+about 55 % of the book, in under three minutes. It skipped most of
+chapters 19 to 23: the destroyed companion, Clerval's murder, the
+wedding night. And although it read chapter 17, where the creature
+demands a mate, its summary never mentions the mate, the turn on which
+the second half of the novel hangs.
+
+So a classic is a bad test for reading, and a good warning. With your
+own report, contract or manuscript there is no memory to fill the gaps.
+The skipped part is just missing, and the summary sounds just as sure.
+
+This post is about the other way: the flow *Summarize a document*, which
+reads every part of a book, what still goes wrong when the parts are
+merged, why a search over the book is not the answer, and how small a
+model can be.
 
 ## Divide and conquer
 
@@ -43,11 +63,17 @@ whether it works:
    writes the overview: a few sentences, the key points with the part
    each comes from, and what the document leaves open.
 
-The arithmetic for the 300-page book: about 460 chunks, so about 26
-portions, so 27 model calls. Each part summary is a few hundred tokens,
-so the reduce step reads about 7,000 tokens. That fits a small model's
-context with room to spare. Each call starts fresh, without the history
-of the calls before, so none of them gets slower as the book goes on.
+For *Frankenstein* that was 43 parts: the letters, the 24 chapters (the
+long ones in two parts), and, I have to admit, two parts of the Project
+Gutenberg license at the end, which the script does not recognize as
+"says nothing". Each part call read about 2,700 tokens. The overview
+call read the 43 part summaries, 10,000 to 13,000 tokens, which fits a
+32k context with room to spare.
+
+Each call starts fresh, without the history of the calls before. That
+is the other difference to the chat: in the 128k run, every round sent
+everything read so far again, from 8,000 tokens in the first round to
+67,000 in the last, which took a minute on its own.
 
 ## What the chunker does for the summary
 
@@ -69,7 +95,7 @@ summary work:
   around them (a long quote stays with its "— Carl Sagan"). A large
   table is split into pieces that each repeat the header row.
 - **Every chunk knows where it is.** Each one keeps its heading path
-  ("Chapter 3 › The Storm"). That is where the part titles come from,
+  ("Frankenstein › Chapter 5"). That is where the part titles come from,
   and why a part is a chapter or a piece of one, not a random 4,700
   tokens.
 - **It cleans before it cuts.** Running headers and footers of a PDF
@@ -79,8 +105,8 @@ summary work:
   noise as faithfully as the story.
 - **No overlap.** When chunks end between whole blocks, there is little
   to repeat, and overlap hurt: for the search, 80 tokens of it made 23 %
-  more chunks and worse results on our test set. For a summary it would mean every part starts
-  with text the part before already summarized.
+  more chunks and worse results on our test set. For a summary it would
+  mean every part starts with text the part before already summarized.
 
 The size, about 260 tokens, was measured for the search, on Wikipedia
 articles and a novel: small enough that a chunk holds one topic. The
@@ -90,21 +116,31 @@ a portion, and that is a setting of the flow.
 ## Merging is the hard part
 
 The map step is easy for a model: one text, one job. The reduce step is
-where things get lost.
+where things get lost, and the three runs on *Frankenstein* each showed
+a different way:
 
-- **What crosses parts.** A character introduced in chapter 2 and
-  explained in chapter 11 is two unrelated bullet points in two part
-  summaries. The reduce step only sees the bullets, not the connection.
-- **Duplicates.** The same point made in three chapters can come back
-  three times, or be counted as three findings.
-- **The model's own priorities.** Ten key points out of 26 part
-  summaries means leaving most of it out. A model picks what sounds
-  important, not always what the book stresses.
+- **A quote that is no quote.** The part summary of chapter 10 said
+  that the creature "argues that his benevolence was turned to malice by
+  misery and isolation". gemma4:26b's overview turned that into a quote
+  in quotation marks: "malice was turned to malice by misery and
+  isolation". The book says "I was benevolent and good; misery made me a
+  fiend". The overview only sees summaries, so a paraphrase can come back
+  as a quote, and garbled.
+- **The climax left out.** gemma4:12b's overview lists the deaths of
+  William, Justine and Clerval, and never mentions Elizabeth, whose
+  murder on the wedding night is the turning point of the last part. Ten
+  key points out of 43 part summaries means leaving most of it out, and
+  a model picks what sounds important, not always what the book stresses.
+- **The order of events.** gemma4:e4b's overview has the creature
+  confront Victor and *then* Victor destroy the half-made companion. In
+  the book it is the other way round. Each part summary was right; the
+  order got lost between them.
 
 Two things help. The overview names the part every key point comes
-from, so you can check it against the part summary. And the report can
-keep the part summaries under the overview, so nothing that was read is
-lost, even if the overview skips it.
+from, so you can check it against the part summary. And the report keeps
+the part summaries under the overview, so nothing that was read is lost,
+even if the overview skips it. In all three runs, Elizabeth's death is in
+the part summary of chapter 23.
 
 What does not help: a second pass that compares parts. I tried that on
 meeting transcripts, where it is easy to count, and it made the result
@@ -133,9 +169,10 @@ chunks and their headings, and reads them all.
 ## Steering the summary: a focus
 
 A summary of everything is rarely what you need. The flow takes a
-**focus**, by default "the main points". Give it "what the book says
-about remote work" and every part is summarized with that in mind. A
-part with nothing on it says so in one line, and the overview says which
+**focus**, by default "the main points". The runs above used "the main
+themes, characters and their roles". Give it "what the book says about
+remote work" and every part is summarized with that in mind. A part
+with nothing on it says so in one line, and the overview says which
 part of the focus the book does not cover.
 
 That is close to what a search query does, with one difference: the
@@ -144,24 +181,28 @@ blinder.
 
 ## Which models, and how small?
 
-The test case I have numbers for: four scientific papers, 30 parts and
-4 overviews, then a dossier across them.
+The same flow, the same book and focus, on my computer (a Ryzen AI Max
+with 64 GB):
 
-- **gemma4:12b** did it in about 7 minutes, but one of the four papers
-  never made it into the dossier.
-- **gemma4:26b** (the MoE build, 4B active) took 3 minutes 44 seconds
-  and was better: every paper cited, the numbers exact. Faster *and*
-  bigger, because only a part of the model works per token.
+| Model | Time | The overview |
+|---|---|---|
+| gemma4:e4b | 2 min 51 s | in order and fairly complete, but never names Victor ("the narrator", "the creator"), one pair of events reversed, the focus on themes mostly gone |
+| gemma4:26b | 4 min 23 s | the best: every main character with their role, the themes, the frame story; one garbled quote |
+| gemma4:12b | 8 min 19 s | good, but leaves out Elizabeth's death |
+
+gemma4:26b is a mixture of experts with 4B parameters active per token,
+so it is both bigger and faster than the 12B.
+
+How small can you go? gemma4:e4b, a model for computers with 8 to 16
+GB, read the whole book in under three minutes and got the plot right
+except for one pair of events. What it lost is what needs an overview
+of the whole: names, order, themes. That suggests a split: the small
+model for the 43 part calls, the big one for the single overview. The
+flow allows that, as each step names its agent. I have not measured
+that split yet.
 
 The summarizer runs without thinking and at temperature 0.3. Thinking
 takes time and adds little when the job is "say what this text says".
-
-How small can you go? For summaries I have not measured it yet. On
-meeting transcripts the small gemma4:e4b and e2b did one part well and
-failed at what crosses parts. That suggests a split: a small model for
-the map step, where each call sees one part, and a bigger one for the
-single reduce call. The flow allows that, as each step names its agent.
-Whether it holds for books is the next thing to measure.
 
 Two settings matter more than the model:
 
@@ -169,7 +210,7 @@ Two settings matter more than the model:
   with a 32k context. A model with a smaller context needs smaller
   portions, and more of them.
 - **The same model and context size in every step.** Otherwise Ollama
-  reloads the model between steps, and with 27 calls that adds up.
+  reloads the model between steps, and with 44 calls that adds up.
 
 ## Trying it
 
@@ -179,10 +220,11 @@ With VAF installed, add the example pack:
 vaf examples add text
 ```
 
-Put the book into a knowledge folder and index it (*Knowledge*). Then
-start *Summarize a document* from the Flows view with the file's path
-and a focus. A book takes a few minutes: one model call per part plus
-one.
+Download *Frankenstein* as an EPUB from Project Gutenberg, put it into a
+knowledge folder and index it (*Knowledge*). Then start *Summarize a
+document* from the Flows view with the file's path and a focus. Then ask
+a chat agent for the same summary, and look at its tool calls: how much
+of the book did it read?
 
 Next post: [from a question to a dossier](../from-question-to-dossier/),
 where this flow summarizes every document of a folder and another one
