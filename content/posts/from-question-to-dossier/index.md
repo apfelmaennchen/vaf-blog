@@ -65,11 +65,19 @@ question** and works through them:
 My run: 20 documents, 74 model calls with gemma4:26b, about four and a
 half minutes.
 
+Why gemma4:26b here and gemma4:12b for the rating? Rating one page
+against one question is a small job, and the 12B does it fine. Writing
+one dossier across twenty overviews is not. In an earlier test on four
+papers, gemma4:26b cited every paper where the 12B dropped one, and was
+faster too: it's a mixture of experts with 4B active. One model for both
+flows works as well, if you'd rather keep it simple.
+
 ## Why not one agent?
 
-- **It doesn't fit.** Twenty pages of 8,000 characters don't go into
-  one call of a local model, and an agent reading them one after another
-  forgets the early ones. The flow reads each document on its own and
+- **It doesn't fit, or not comfortably.** Twenty pages of 8,000
+  characters are about 40,000 tokens: too much for a 32k context, and
+  even in a 128k one the middle gets lost. An agent reading them one
+  after another forgets the early ones. The flow reads each document on its own and
   passes on only the overview.
 - **It reads everything.** Every document, every part, every time. An
   agent decides how much to read, and a long loop reads less and less.
@@ -121,7 +129,8 @@ With VAF installed, add the example pack:
 vaf examples add text
 ```
 
-Start *Collect sources* from the Flows view, or just ask Trico. Give it
+Start *Collect sources* from the Flows view, or just ask Trico (VAF's
+built-in assistant). Give it
 a topic as a question, say what doesn't belong, and add four to six
 short queries, one aspect each. Go through the review table before you
 click on: that's the step that decides how good the dossier gets. Then
