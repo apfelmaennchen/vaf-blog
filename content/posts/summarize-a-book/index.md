@@ -22,8 +22,9 @@ The idea is old: map-reduce. Summarize each part on its own (map), then
 write one summary from the part summaries (reduce). The details decide
 whether it works:
 
-1. **Cut along the book's structure.** The document is already in the
-   knowledge base, cut into chunks of about 260 tokens at its headings.
+1. **Cut along the book's structure.** The document has to be in the
+   knowledge base first: indexing cuts it into chunks of about 260
+   tokens, and the flow reads those chunks (more on the chunker below).
    A tool step (no model) groups them into reading portions of at most
    18 chunks, about 4,700 tokens. Small sections share a portion, a long
    chapter is split. Every portion keeps its chapter title.
@@ -47,6 +48,35 @@ portions, so 27 model calls. Each part summary is a few hundred tokens,
 so the reduce step reads about 7,000 tokens. That fits a small model's
 context with room to spare. Each call starts fresh, without the history
 of the calls before, so none of them gets slower as the book goes on.
+
+## What the chunker does for the summary
+
+Most chunkers cut a text every N tokens, often with some overlap, and
+forget where a piece came from. VAF's chunker was built for the
+knowledge search, but three of its choices are what make the parts of a
+summary work:
+
+- **It knows the headings.** The book is first turned into Markdown: an
+  EPUB keeps its chapters, a PDF gets its headings back from the font
+  size, and a line that is only bold text becomes a heading. The chunker
+  then cuts at headings, tables and paragraphs, and every chunk keeps
+  its heading path ("Chapter 3 › The
+  Storm"). That is where the part titles come from, and why a part is
+  a chapter or a piece of one, not a random 4,700 tokens.
+- **It cleans before it cuts.** Running headers and footers of a PDF
+  ("page 3/10", the book's title on every page), link URLs and footnote
+  marks are gone before the text is chunked. Without that, every part
+  would carry a few dozen lines of noise, and a small model summarizes
+  noise as faithfully as the story.
+- **No overlap.** Chunks do not repeat the end of the one before. For the
+  search, an overlap of 80 tokens made 23 % more chunks and worse
+  results on our test set. For a summary it would mean every part starts
+  with text the part before already summarized.
+
+The size, about 260 tokens, was measured for the search, on Wikipedia
+articles and a novel: small enough that a chunk holds one topic. The
+summary does not care about the size of a chunk, only about the size of
+a portion, and that is a setting of the flow.
 
 ## Merging is the hard part
 
