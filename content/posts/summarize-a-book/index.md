@@ -65,8 +65,8 @@ whether it works:
 
 For *Frankenstein* that was 43 parts: the letters, the 24 chapters (the
 long ones in two parts), and, I have to admit, two parts of the Project
-Gutenberg license at the end, which the script does not recognize as
-"says nothing". Each part call read about 2,700 tokens. The overview
+Gutenberg license at the end, which the script did not yet recognize
+as "says nothing" (it does now). Each part call read about 2,700 tokens. The overview
 call read the 43 part summaries, 10,000 to 13,000 tokens, which fits a
 32k context with room to spare.
 
