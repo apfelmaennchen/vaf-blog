@@ -6,57 +6,60 @@ draft: true
 ---
 
 "Find out what the web says about prompts for local models and write me
-a summary." A chat agent with a web search and a long enough loop could
-try that. With a local model it usually goes wrong somewhere in the
-middle: it reads three pages, loses the fourth to a paywall, forgets
-what the first one said, and writes a summary that sounds plausible.
+a summary." Sounds like a job for a chat agent with a web search. With a
+local model it tends to go wrong somewhere in the middle: three pages
+read, the fourth behind a paywall, the first one forgotten by the time
+it writes. What comes out sounds plausible. Whether it's right is
+another matter.
 
-In VAF this job is two flows that come with the example packs:
-*Collect sources* and *Synthesize documents*. Together they show what a
-fixed workflow can do that one agent can't, and where a person still
-has to look.
+The [last post](../summarize-a-book/) showed a chat agent reading 15 %
+of a book and summarizing all of it with a straight face. Research on
+the web has the same problem, only with more pages and more ways to
+fail. So in VAF this job is two flows from the example packs: *Collect
+sources* finds and keeps the pages, *Synthesize documents* writes the
+dossier. A model does the small jobs, code does the bookkeeping, and you
+decide what's worth keeping.
 
-## Collect sources: from queries to a knowledge folder
+## Collect sources: from a few queries to a knowledge folder
 
-You give it a **topic** (a question, with what does not belong), a few
+You give it a **topic** (a question, plus what doesn't belong), a few
 **search queries** and a folder name. Then:
 
-1. **Search:** one web search per query. A tool step, no model.
-2. **Candidates:** a small Python script merges the hits and drops
-   duplicate URLs.
-3. **Fetch:** every page is read, four at a time. A paywall or a dead
-   link is kept as an error entry; the run goes on.
-4. **Filter:** another script drops the failures and pages under 2,000
-   characters (abstracts, landing pages).
-5. **Rate:** one small agent call per page: does this text help with the
-   topic, and why? No tools, no thinking, a short JSON answer.
-6. **Review:** you get a table of all candidates with the model's reason,
-   the useful ones already ticked. You decide.
-7. **Add:** the pages you kept go into the knowledge base as Markdown,
-   with their headings.
+1. **Search.** One web search per query. A tool step, no model.
+2. **Merge.** A small script combines the hits and drops duplicate URLs.
+3. **Fetch.** Every page is read, four at a time. A paywall or a dead
+   link becomes an error entry, and the run moves on.
+4. **Filter.** Another script drops the failures and anything under
+   2,000 characters: abstracts, landing pages.
+5. **Rate.** One model call per page: does this help with the topic,
+   and why? No tools, no thinking, a short JSON answer.
+6. **Review.** You get a table of all candidates with the model's
+   reason, the useful ones already ticked. You decide.
+7. **Keep.** The pages you ticked go into the knowledge base as
+   Markdown, headings and all.
 
-Only step 5 uses a model, and it gets one page and one question at a
-time. That is a job a 12B model does well: in my runs gemma4:12b rated
-about 30 pages in two and a half minutes.
+Only step 5 uses a model, and it only ever sees one page and one
+question. That's a job a 12B model does well: gemma4:12b rated about 30
+pages in two and a half minutes.
 
 ## Synthesize documents: from a folder to a dossier
 
-Now the folder holds twenty or so documents, many of them longer than a
-small model's context. *Synthesize documents* takes a **focus question**
-and works through them:
+Now there are twenty-odd documents in the folder, many of them longer
+than a small model's context. *Synthesize documents* takes a **focus
+question** and works through them:
 
-1. **List** the documents of the folder (a tool, no model).
-2. **Summarize each document** with another flow, [*Summarize a document*](../summarize-a-book/):
-   it reads the document **in parts, completely**, summarizes each part
-   and joins them into an overview. No passage is left to a search that
-   might miss it.
-3. **Write the dossier:** one agent call gets all the overviews and
-   writes the dossier: an introduction, sections across the sources with
-   the file name on every statement, contradictions, open questions, and
-   the sources it did not use, each with why.
-4. **Check by code:** a script reads the dossier and adds a short
+1. **List** the documents in the folder. A tool, no model.
+2. **Summarize each one** with the flow from the last post,
+   [*Summarize a document*](../summarize-a-book/): every document is read
+   in parts, to the end, and comes back as a short overview. Nothing
+   is left to a search that might miss it.
+3. **Write the dossier.** One model call gets all the overviews and
+   writes it: an introduction, sections across the sources with the file
+   name on every statement, contradictions, open questions, and the
+   sources it didn't use, each with a reason.
+4. **Check it by code.** A script reads the dossier and adds a short
    report. Is every number in one of the summaries? Is every cited file
-   a source of this run? Is every source either cited or named with a
+   actually a source? Is every source either cited or set aside with a
    reason?
 
 My run: 20 documents, 74 model calls with gemma4:26b, about four and a
@@ -64,62 +67,66 @@ half minutes.
 
 ## Why not one agent?
 
-- **Context.** Twenty pages of 8,000 characters do not fit into one
-  call of a local model, and an agent that reads them one by one forgets
-  the early ones. The flow reads each document on its own and passes on
-  only the overview.
-- **Completeness.** A document is read part by part to the end, every
-  time. An agent decides how much it reads, and a tired loop reads less.
-- **Small jobs.** Each model call has one job: rate this page,
-  summarize this part, write from these overviews. Small models do small
-  jobs well.
-- **Checks that cannot drift.** Duplicates, short pages and citations
-  are checked by code. A script does not get tired either.
-- **A person where it matters.** The review sits between finding and
-  keeping. Nothing lands in the knowledge base that you did not see.
-- **A record.** Every step, every page and every rating is in the run
-  record, so you can see why a source is in the dossier.
+- **It doesn't fit.** Twenty pages of 8,000 characters don't go into
+  one call of a local model, and an agent reading them one after another
+  forgets the early ones. The flow reads each document on its own and
+  passes on only the overview.
+- **It reads everything.** Every document, every part, every time. An
+  agent decides how much to read, and a long loop reads less and less.
+- **Small jobs.** Rate this page. Summarize this part. Write from these
+  overviews. Small models are good at small jobs.
+- **Checks that don't drift.** Duplicates, short pages, citations: code
+  checks them, and code doesn't get tired.
+- **You, where it matters.** The review sits between finding and
+  keeping. Nothing ends up in the knowledge base that you didn't see.
+- **A paper trail.** Every page, every rating, every step is in the run
+  record. If a source is in the dossier, you can see why.
 
 ## What I learned on the way
 
-**The topic is the rater's yardstick.** My first run had a short topic
+**The topic is the rater's yardstick.** My first run had a short topic,
 and queries a model had suggested from its own training: "Llama 3 and
-Mistral", for a question about Qwen and Gemma. The rater was kind and I
-was lazy: I accepted the ticked list as it was, including a course, a
+Mistral", for a question about Qwen and Gemma. The rater was generous
+and I was lazy. I took the ticked list as it was, including a course, a
 review of a paper on verbs and a product comparison. The dossier later
 set aside 16 sources as not used.
 
 The second run had a topic with clear exclusions ("not ChatGPT or Claude
-guides, nothing before 2025"), and six short queries, one aspect each.
-The rater sees the topic for every page, so the ticks were mostly right,
-and the official model docs from Google and Ollama made it in.
+guides, nothing before 2025") and six short queries, one aspect each.
+The rater sees the topic with every page, so this time the ticks were
+mostly right, and the official model docs from Google and Ollama made
+it in.
 
 **Short queries find more.** "agentic workflows ReAct loop prompt rules
-Qwen4 Gemma4 technical report" finds what happens to contain all those
-words. "Gemma function calling system prompt guide" finds the guide.
+Qwen4 Gemma4 technical report" finds whatever happens to contain all
+those words. "Gemma function calling system prompt guide" finds the
+guide.
 
-**The check finds what the model glosses over.** In my dossier it found
-two file names spelled slightly wrong. It also showed me two gaps in the
-check itself: sources that were cited in the text and still listed as
-"not used", and a citation in brackets that was no file at all ("[General
+**The check catches what the model glosses over.** In my dossier it
+found two file names spelled slightly wrong. It also showed me two holes
+in the check itself: sources cited in the text and still listed as "not
+used", and a citation in brackets that wasn't a file at all ("[General
 Reasoning/Extraction Rule]"). The check reports both now.
 
-**A dossier is as good as its sources.** Mine mixed rules for the cloud
-APIs (`response_format`, `enable_thinking`) with rules for Ollama, because
-the sources did. The dossier says where a rule comes from; telling which
-apply to you is still your part.
+**A dossier is only as good as its sources.** Mine mixed rules for the
+cloud APIs (`response_format`, `enable_thinking`) with rules for Ollama,
+because the sources did. The dossier says where each rule comes from.
+Which ones apply to you is still your call.
 
-## Trying it
+## Try it yourself
 
-With VAF installed, add the flows from the example packs and start
-*Collect sources* from the Flows view, or ask Trico:
+With VAF installed, add the example pack:
 
 ```
 vaf examples add text
 ```
 
-Give it a topic as a question with exclusions, and four to six short
-queries. When it is done, run *Synthesize documents* on the same folder
-with your focus question.
+Start *Collect sources* from the Flows view, or just ask Trico. Give it
+a topic as a question, say what doesn't belong, and add four to six
+short queries, one aspect each. Go through the review table before you
+click on: that's the step that decides how good the dossier gets. Then
+run *Synthesize documents* on the same folder with your focus question,
+and read the check at the end.
 
-Next post: [how these two flows were built](../build-a-flow/), by a flow that builds flows.
+Next post: [how these two flows were built](../build-a-flow/), by a flow
+that builds flows.
