@@ -3,6 +3,7 @@ title: "Summarizing a book with a local model"
 date: 2026-12-27
 tags: [flows, summaries, knowledge base, local models]
 draft: true
+image: "run-hoelderlin.png"
 ---
 
 Ever tried to get a local model to summarize a whole book? I did, with
@@ -58,6 +59,8 @@ write one summary from the part summaries. In VAF that's the flow
    chapter titles. Gluing text doesn't need a model.
 5. **One overview.** A last call reads all part summaries and writes the
    overview, with the part each key point comes from.
+
+![The flow Summarize a document in the block editor: the inputs, a tool step that plans the parts, a script, the loop over the parts; the flow file beside it](flow-editor.png)
 
 For *Frankenstein* that's 43 parts (the letters, the chapters, and,
 embarrassingly, two parts of Gutenberg's license, which the script
@@ -179,6 +182,8 @@ model's memory would have caught a slip like that. Here nothing does,
 and it reads perfectly plausible. You find it because the part summaries
 are there: the slip is in one part, and one part is quick to check
 against the book.
+
+![A run of the flow on Der kranke Hölderlin: one read and one summary per part, each call using 8 to 20 % of a 32k context; the overview on the right](run-hoelderlin.png)
 
 ## Which model, and how small?
 
