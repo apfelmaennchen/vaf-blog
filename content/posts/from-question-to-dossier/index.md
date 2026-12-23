@@ -1,6 +1,6 @@
 ---
 title: "From a question to a dossier: two flows instead of one agent"
-date: 2026-12-27
+date: 2027-01-03
 tags: [flows, research, knowledge base, local models]
 draft: true
 ---
@@ -46,7 +46,7 @@ small model's context. *Synthesize documents* takes a **focus question**
 and works through them:
 
 1. **List** the documents of the folder (a tool, no model).
-2. **Summarize each document** with another flow, *Summarize a document*:
+2. **Summarize each document** with another flow, [*Summarize a document*](../summarize-a-book/):
    it reads the document **in parts, completely**, summarizes each part
    and joins them into an overview. No passage is left to a search that
    might miss it.

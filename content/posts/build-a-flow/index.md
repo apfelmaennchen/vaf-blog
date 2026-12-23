@@ -1,6 +1,6 @@
 ---
 title: "How the dossier flow was built: a flow that builds flows"
-date: 2027-01-03
+date: 2027-01-10
 tags: [flows, build a flow, local models, how-to]
 image: "builder-panel.png"
 draft: true

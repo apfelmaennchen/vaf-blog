@@ -1,6 +1,6 @@
 ---
 title: "Which local model for your agents? Measure it on your own computer"
-date: 2027-01-10
+date: 2027-01-17
 tags: [benchmarks, local models, ollama, how-to]
 draft: true
 ---
