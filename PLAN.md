@@ -13,6 +13,18 @@ Short posts; a bigger subject becomes a series. Drafts are in `content/posts/` w
 
 Later: Teaching a local model to draw a giraffe (draft).
 
+## Across the series
+
+- **One topic, one project.** Posts 3 to 6 work on the same knowledge folder: prompts for local
+  models. Post 3 collects it (*Collect sources*, *Synthesize documents*), post 4 extends the flow
+  with OpenAlex and adds papers to it, post 5 asks questions against it (RAG), post 6 asks Trico
+  about it. The runs for these posts are made on that folder, so the reader sees one project grow.
+  Post 2 (the book) stands apart: a book is the clearer test for reading everything.
+- **Getting started from the VAF docs, not the blog.** Each post that says "try it" links to
+  [Getting started](https://github.com/apfelmaennchen/VisualAgentForge/blob/main/docs/getting-started.md)
+  for installing VAF and the first project, in one line near its end ("New to VAF? Getting started
+  takes about ten minutes."); the posts themselves only name the steps of their own example.
+
 ## Benchmarks (each with how to run it yourself)
 1. Measure your own models: `vaf bench` (drafted)
 2. Which local model can build a workflow? `vaf bench-build`: the requests, how long, how often right,
