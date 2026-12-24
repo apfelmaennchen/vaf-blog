@@ -22,8 +22,8 @@ Later: Teaching a local model to draw a giraffe (draft).
   Post 2 (the book) stands apart: a book is the clearer test for reading everything.
 - **Getting started from the VAF docs, not the blog.** Each post that says "try it" links to
   [Getting started](https://github.com/apfelmaennchen/VisualAgentForge/blob/main/docs/getting-started.md)
-  for installing VAF and the first project, in one line near its end ("New to VAF? Getting started
-  takes about ten minutes."); the posts themselves only name the steps of their own example.
+  for installing VAF and the first project, in one line near its end ("New to VAF? Getting started shows how to
+  install it and set up a first project."; no time, it is not measured); the posts themselves only name the steps of their own example.
 
 ## Benchmarks (each with how to run it yourself)
 1. Measure your own models: `vaf bench` (drafted)

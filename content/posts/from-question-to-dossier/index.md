@@ -137,6 +137,8 @@ click on: that's the step that decides how good the dossier gets. Then
 run *Synthesize documents* on the same folder with your focus question,
 and read the check at the end.
 
+New to VAF? [Getting started](https://github.com/apfelmaennchen/VisualAgentForge/blob/main/docs/getting-started.md) shows how to install it and set up a first project.
+
 One thing *Collect sources* doesn't do yet: look for scholarly papers.
 The web search finds blogs about a study more easily than the study.
 Next post: [teaching it to find papers](../build-a-flow/), with a flow

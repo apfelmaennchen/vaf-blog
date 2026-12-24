@@ -241,6 +241,8 @@ Files* shows it (e.g. `books/pg84-images-3.epub`), and a focus.
 Then ask a chat agent for the same summary, and look at its tool calls.
 How much of the book did it actually read?
 
+New to VAF? [Getting started](https://github.com/apfelmaennchen/VisualAgentForge/blob/main/docs/getting-started.md) shows how to install it and set up a first project.
+
 Next post: [from a question to a dossier](../from-question-to-dossier/),
 where this flow summarizes every document in a folder, and another one
 collects the documents first.

@@ -166,5 +166,7 @@ same requests with each, overnight. More on that in the next post.
 Open a flow you use, click **Builder**, and ask for one small change
 with one example input. Then read what comes back before you save it.
 
+New to VAF? [Getting started](https://github.com/apfelmaennchen/VisualAgentForge/blob/main/docs/getting-started.md) shows how to install it and set up a first project.
+
 Next post: which local model for your agents, measured on your own
 computer.
