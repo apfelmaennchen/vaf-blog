@@ -137,5 +137,7 @@ click on: that's the step that decides how good the dossier gets. Then
 run *Synthesize documents* on the same folder with your focus question,
 and read the check at the end.
 
-Next post: [how these two flows were built](../build-a-flow/), by a flow
+One thing *Collect sources* doesn't do yet: look for scholarly papers.
+The web search finds blogs about a study more easily than the study.
+Next post: [teaching it to find papers](../build-a-flow/), with a flow
 that builds flows.

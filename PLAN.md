@@ -6,7 +6,7 @@ Short posts; a bigger subject becomes a series. Drafts are in `content/posts/` w
 1. Why I built Visual Agent Forge, and a first pre-release
 2. Summarizing a book with a local model: Summarize a document, map-reduce, why not RAG (draft)
 3. From a question to a dossier: Collect sources and Synthesize documents (draft)
-4. How those flows were built: Build a flow (draft)
+4. Teaching Collect sources to find papers: Build a flow, with the OpenAlex extension as the example (draft)
 5. Which local model for your agents? Measure it on your own computer (`vaf bench`, draft)
 
 Later: Teaching a local model to draw a giraffe (draft).
