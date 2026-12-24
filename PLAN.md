@@ -7,7 +7,9 @@ Short posts; a bigger subject becomes a series. Drafts are in `content/posts/` w
 2. Summarizing a book with a local model: Summarize a document, map-reduce, why not RAG (draft)
 3. From a question to a dossier: Collect sources and Synthesize documents (draft)
 4. Teaching Collect sources to find papers: Build a flow, with the OpenAlex extension as the example (draft)
-5. Which local model for your agents? Measure it on your own computer (`vaf bench`, draft)
+5. RAG with a local model: asking the knowledge base (plan below, not written yet)
+6. The chat and Trico (plan below, not written yet)
+7. Which local model for your agents? Measure it on your own computer (`vaf bench`, draft)
 
 Later: Teaching a local model to draw a giraffe (draft).
 
@@ -27,3 +29,60 @@ Later: Teaching a local model to draw a giraffe (draft).
 ## Others
 - Two bugs a side quest found (the giraffe)
 - Why flows, not one agent: what local models do wrong in long loops
+
+## Plan: RAG with a local model (post 5)
+
+Picks up where the posts before end: the knowledge folder *Collect sources* filled (papers on
+prompts for local models, with the OpenAlex extension). Same light style; measured, with how to
+repeat it. The book post said what RAG is not for (summaries); this one is what it is for.
+
+- **Opening:** a question about one detail ("what does the Gemma guide say about the system
+  prompt?") against the folder: the right paragraph in seconds, with file and heading. And a
+  question it gets wrong, to show where it ends.
+- **What happens to a document:** converting (PDF headings by font size, EPUB chapters, web pages
+  with headings), cleaning (a Wikipedia article printed to PDF was 29 % link URLs), the chunker
+  (link to the book post, not again in full), embedding with a multilingual model.
+- **Two searches, one list:** meaning (vectors) and keywords (BM25 on trigrams), fused by rank.
+  The examples: "Bodenproben" found by keywords when the meaning side drowns it; compounds
+  ("Proben" finds "Bodenproben"); why a weak keyword hit is cut (a novel's chunks sharing "wurden").
+- **Reranking:** a small model reorders the top hits; the measurement (Raumfahrt set: top 1 from
+  36 to 53 of 68, 66 in the top 5); a decision model (d3:2b, 0.9 s) as reranker, gemma4:e2b as
+  good as a dedicated 0.6B reranker.
+- **Measure your own:** `vaf knowledge eval` with 20–30 real questions; chunk size, overlap (made
+  it worse) and reranking measured, not guessed.
+- **Several languages:** German documents, an English question; the agent searches with
+  `alternatives` in each language.
+- **What the agent does with it:** five tools, each for one purpose (search, context window,
+  outline, chunks); a hit names file, heading and language; the inspector shows the chunks the
+  agent read.
+- **Where RAG ends:** summaries (link to the book post), counting and lists across documents
+  (spreadsheets, a flow), a question whose words are in no document.
+- Material: `docs/concepts/knowledge.md` (How it works, Measuring the search, Weighting the two
+  sides), `docs/reference/model_benchmarks.md` (Reranking, 2026-11-16), the test sets in
+  `tests/data/`. To measure before writing: a few questions on the folder from post 3, with and
+  without reranking, and one in English against German documents.
+
+## Plan: the chat and Trico (post 6)
+
+The flows posts all said "or ask Trico"; this one introduces the chat itself. Light style, with
+sessions to show.
+
+- **Opening:** the moment from the book post: asked to summarize a book, the chat agent offered
+  the flow instead. Trico knows the project: its flows, agents, knowledge, and VAF's own docs.
+- **Who is who:** `vaf_default` (the chat agent with tools) and Trico (the built-in assistant
+  that knows VAF and the project); when to take which.
+- **What a chat turn is:** tool rounds, approvals for what changes something, sub-agents that
+  keep the context small (market data, images), attachments (a file shows in the inspector).
+- **When the model stumbles:** an answer Ollama stops (unknown tool, broken JSON, a repeat loop)
+  is dropped and the model is told why; long sessions: older tool results shortened to
+  outlines; the context is shown on every card.
+- **Memory:** facts and rules it keeps (private by default), what it forgets on purpose.
+- **Chat or flow:** Trico looks at the project's flows before a job of several steps; one call
+  wins while it fits (meetings), a flow when it doesn't or when you want a review, the same form
+  every time, a record.
+- **Models for the chat:** gemma4:26b for German, mistral-5-nano "the first that feels like a
+  cloud model" (its thinking costs time), qwen4 fast but sloppy German; from the benchmarks.
+- Material: `docs/concepts/agents.md` (tool rounds, what the model is told), `builtin_agents/trico.md`,
+  `docs/getting-started.md` (first chat), the test plan §174–178, the market-data and image
+  sessions of 2026-12-20/21 (no private data: no portfolio contents).
+
