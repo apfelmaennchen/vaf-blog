@@ -41,9 +41,9 @@ Ryzen AI Max 385, 64 GB shared memory, Linux, Vulkan, Ollama 0.40.26,
 | 2026-12-26 | muse-glimmer-1.5 | default (`xhigh`) | 24 / 24 | **27 / 27** | 1 | 11 min 39 s | 19,817 | 28.5 tok/s | [145d13cd](runs/2026-12-26_muse-glimmer-1.5_xhigh_145d13cd.md) |
 | 2026-12-26 | qwen4 | default (`high`) | 24 / 24 | **27 / 27** | 1 | 5 min 12 s (18.5 s loading) | 11,857 | 40.7 tok/s | [a680bb8a](runs/2026-12-26_qwen4_high_a680bb8a.md) |
 | 2026-12-27 | muse-glimmer-1.5 | `medium` | 24 / 24 | **27 / 27** | 1 | 2 min 20 s (9.4 s loading) | 4,004 | 31.7 tok/s | [69030989](runs/2026-12-27_muse-glimmer-1.5_medium_69030989.md) |
-| 2026-12-27 | gemma4:26b | default | 24 / 24 | **24 / 27** | 1 (with v1) | 4 min 06 s (14.3 s loading) | 18,657 | 81.0 tok/s | [69eee73c](runs/2026-12-27_gemma4-26b_default_69eee73c.md) |
-| 2026-12-27 | qwen3.8:27b | default | (ran with v2) | **27 / 27** | 1 | 6 min 37 s (15.5 s loading) | 11,831 | 31.4 tok/s | [7323b80e](runs/2026-12-27_qwen3.8-27b_default_7323b80e.md) |
-| 2026-12-27 | qwen2.5-coder:14b | none (no thinking) | 7 / 24 | 6 / 27 (round 3) | 3, not solved: 7 → 7 → 6 | 2 min 27 s for 3 rounds | 1,060 a round | 24 tok/s | [cb349bb0](runs/2026-12-27_qwen2.5-coder-14b_none_cb349bb0.md) |
+| 2026-12-27 | gemma4:26b | default (`true`; gemma4 knows only on/off) | 24 / 24 | **24 / 27** | 1 (with v1) | 4 min 06 s (14.3 s loading) | 18,657 | 81.0 tok/s | [69eee73c](runs/2026-12-27_gemma4-26b_default_69eee73c.md) |
+| 2026-12-27 | qwen3.8:27b | default (`medium`) | (ran with v2) | **27 / 27** | 1 | 6 min 37 s (15.5 s loading) | 11,831 | 31.4 tok/s | [7323b80e](runs/2026-12-27_qwen3.8-27b_default_7323b80e.md) |
+| 2026-12-27 | qwen2.5-coder:14b | `false` (no thinking) | 7 / 24 | 6 / 27 (round 3) | 3, not solved: 7 → 7 → 6 | 2 min 27 s for 3 rounds | 1,060 a round | 24 tok/s | [cb349bb0](runs/2026-12-27_qwen2.5-coder-14b_none_cb349bb0.md) |
 
 Planned (with test set v2): qwen2.5-coder:32b,
 gemma4:12b, gemma4:e4b; qwen4 with `think: low`; muse-glimmer-1.5 with
@@ -86,7 +86,7 @@ point, the heading whose next block does not fit, and chose what the
 specification says. The code is plainer than at `xhigh` (blocks as dicts,
 one comment per rule) and handles the same cases.
 
-**gemma4:26b** (default thinking): the fastest writer by far (81 tokens
+**gemma4:26b** (default thinking, `true`): the fastest writer by far (81 tokens
 a second), so 4 minutes despite 18,657 tokens. Tidy-looking code with a
 docstring per function, and the three hidden bugs above: the path starts
 as `["Root"]` and loses or keeps it by how long the list is, and
@@ -94,7 +94,7 @@ as `["Root"]` and loses or keeps it by how long the list is, and
 asked it to fix anything. The lesson for the post: 24 of 24 meant "no
 test failed", not "right".
 
-**qwen3.8:27b** (default thinking; the first run with test set v2): 27 of
+**qwen3.8:27b** (default thinking, `medium`; the first run with test set v2): 27 of
 27 in round 1, so the three cases gemma4:26b got wrong were right at the
 first go: the level is the number of leading `#` (`len(line) -
 len(line.lstrip('#'))`), the path a list filtered by level. Between
@@ -102,7 +102,7 @@ qwen4 and glimmer `xhigh` in time, at about qwen4's tokens but writing
 slower (31.4 against 40.7 a second). Plain code, all inside the one
 function, a comment per step.
 
-**qwen2.5-coder:14b** (no thinking; still test set v1): the first run
+**qwen2.5-coder:14b** (`false`, no thinking; still test set v1): the first run
 with fix rounds, and they did nothing. Round 1: 7 of 24. Round 2 returned
 the **same module, character for character**: the round 3 prompt was
 identical to round 2's (2,856 tokens, read from the cache at 58,786 a
