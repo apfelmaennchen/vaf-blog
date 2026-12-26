@@ -44,11 +44,12 @@ Ryzen AI Max 385, 64 GB shared memory, Linux, Vulkan, Ollama 0.40.26,
 | 2026-12-27 | gemma4:26b | default (`true`; gemma4 knows only on/off) | 24 / 24 | **24 / 27** | 1 (with v1) | 4 min 06 s (14.3 s loading) | 18,657 | 81.0 tok/s | [69eee73c](runs/2026-12-27_gemma4-26b_default_69eee73c.md) |
 | 2026-12-27 | qwen3.8:27b | default (`medium`) | (ran with v2) | **27 / 27** | 1 | 6 min 37 s (15.5 s loading) | 11,831 | 31.4 tok/s | [7323b80e](runs/2026-12-27_qwen3.8-27b_default_7323b80e.md) |
 | 2026-12-27 | gemma4:12b | default (`true`) | (ran with v2) | 25 / 27 (round 3) | 3, not solved: **9 → 10 → 25** | 18 min 58 s for 3 rounds | 58,577 (13,153 + 17,786 + 27,638) | 51–54 tok/s | [7370f6eb](runs/2026-12-27_gemma4-12b_default_7370f6eb.md) |
+| 2026-12-27 | qwen3-coder:30b | `false` (no thinking) | (ran with v2) | 11 / 27 (round 3) | 3, not solved: 11 → 11 → 11 | 1 min 20 s for 3 rounds | about 1,700 a round | 76–81 tok/s | [d5bbe02b](runs/2026-12-27_qwen3-coder-30b_none_d5bbe02b.md) |
 | 2026-12-27 | qwen2.5-coder:14b | `false` (no thinking) | 7 / 24 | 6 / 27 (round 3) | 3, not solved: 7 → 7 → 6 | 2 min 27 s for 3 rounds | 1,060 a round | 24 tok/s | [cb349bb0](runs/2026-12-27_qwen2.5-coder-14b_none_cb349bb0.md) |
 
-Planned (with test set v2): qwen2.5-coder:32b,
-gemma4:e4b; qwen4 with `think: low`; muse-glimmer-1.5 with
-`think: low`.
+Night run (test set v2, results to come): gemma4:31b, mistral-5-nano (`low`),
+gemma4:e4b, qwen2.5-coder:32b, devstral-small-2:24b, qwen3.5:9b; qwen4 and
+muse-glimmer-1.5 with `think: low`.
 
 ## Test set v2 (2026-12-27)
 
@@ -112,6 +113,17 @@ each round thought longer than the one before (13,153, 17,786, 27,638
 tokens out), 19 minutes in all, where gemma4:26b needed 4 for one round
 with hidden bugs. Only the round 3 code is complete in the record.
 
+**qwen3-coder:30b** (no thinking; test set v2; the first run of the
+night script): fast, 1 min 20 s for all three rounds at about 80 tokens
+a second, and wrong in the same way three times: 11 of 27. Even the
+example in the specification fails: it drops the `#` from heading lines
+(`"Contract"` instead of `"# Contract"`) and makes every block a chunk of
+its own, so nothing is packed. Round 2 returned the **same module** as
+round 1 (the round 3 prompt was identical, read from the cache at
+167,130 tokens a second); round 3 changed 23 tokens and nothing that a
+test sees. The same pattern as qwen2.5-coder:14b: a coding model without
+thinking does not act on the failures.
+
 **qwen2.5-coder:14b** (`false`, no thinking; still test set v1): the first run
 with fix rounds, and they did nothing. Round 1: 7 of 24. Round 2 returned
 the **same module, character for character**: the round 3 prompt was
@@ -123,8 +135,9 @@ test name and an assert line, were more than it could act on. Only the
 round 3 code is complete in the record (`solutions/…_round3.py`, 6 of 27
 with v2).
 
-Two things the run shows about the flow: when the fixed code equals the
-code before, another round with the same prompt is wasted (a check could
+Two things the run shows about the flow (qwen3-coder:30b did the same):
+when the fixed code equals the code before, another round with the same
+prompt is wasted (a check could
 say "unchanged" or stop); and in `fix_code` the code sits inside a
 ```` ```python ```` block and VAF's markers for outside data
 (`<external_data input="code">`), which a weak model may read as part of
@@ -142,10 +155,11 @@ in the signature.
 - glimmer and qwen4 solve it in round 1, at every thinking level tried;
   gemma4:26b looked as good with v1 and is not. Hidden tests are only as
   good as their cases: reading the code found what the tests missed.
-- The fix rounds: qwen2.5-coder:14b (no thinking) returned an unchanged
-  module, then a worse one; gemma4:12b (thinking) went from 9 to 10 to
-  25 of 27. With thinking, a small model used the failures; without, it
-  did not. Rounds cost time: gemma4:12b took 19 minutes for three.
+- The fix rounds: both coding models without thinking (qwen2.5-coder:14b,
+  qwen3-coder:30b) returned their module unchanged in round 2 and did not
+  get better; gemma4:12b (thinking) went from 9 to 10 to 25 of 27. With
+  thinking, a small model used the failures; without, none did. Rounds
+  cost time: gemma4:12b took 19 minutes for three.
 - Time is where they differ, and the thinking level decides most of it:
   muse-glimmer-1.5 took 11 min 39 s at `xhigh` and 2 min 20 s at
   `medium`, both 24 of 24; qwen4 at its default `high` 5 min 12 s. At
