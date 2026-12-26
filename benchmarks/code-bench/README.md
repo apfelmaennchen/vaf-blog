@@ -17,10 +17,13 @@ to three rounds in all.
   - `bench/chunker/TASK.md`: the task, a Markdown chunker (blocks,
     headings and their path, packing whole blocks, splitting large tables
     with the header repeated).
-  - `bench/chunker/test_chunker.py`: 24 hidden tests, plain asserts.
-- `reference/chunker.py`: a reference solution, 24 of 24, only to check
+  - `bench/chunker/test_chunker.py`: 27 hidden tests, plain asserts
+    (test set v2, 2026-12-27; v1 had 24, see below).
+- `reference/chunker.py`: a reference solution, 27 of 27, only to check
   the tests. A naive solution (split at blank lines, no path, no code
-  blocks or tables) passes 12 of 24.
+  blocks or tables) passes 13 of 27.
+- `solutions/`: the code of every run, taken from its record, so all can
+  be scored again when tests are added: `python3 rescore.py`.
 
 Run: `vaf flow run code_bench` (the defaults point at the chunker). The
 model: `model:` in `agents/python_coder.md`, the thinking level as
@@ -33,14 +36,33 @@ Ryzen AI Max 385, 64 GB shared memory, Linux, Vulkan, Ollama 0.40.26,
 
 ## Results
 
-| Date | Model | Thinking | Round 1 | Rounds needed | Time (agent) | Tokens out | Writing | Run record |
-|---|---|---|---|---|---|---|---|---|
-| 2026-12-26 | muse-glimmer-1.5 | default (`xhigh`) | **24 / 24** | 1 | 11 min 39 s | 19,817 | 28.5 tok/s | [145d13cd](runs/2026-12-26_muse-glimmer-1.5_xhigh_145d13cd.md) |
-| 2026-12-26 | qwen4 | default (`high`) | **24 / 24** | 1 | 5 min 12 s (18.5 s loading) | 11,857 | 40.7 tok/s | [a680bb8a](runs/2026-12-26_qwen4_high_a680bb8a.md) |
-| 2026-12-27 | muse-glimmer-1.5 | `medium` | **24 / 24** | 1 | 2 min 20 s (9.4 s loading) | 4,004 | 31.7 tok/s | [69030989](runs/2026-12-27_muse-glimmer-1.5_medium_69030989.md) |
+| Date | Model | Thinking | Round 1 (v1, 24) | Rescored (v2, 27) | Rounds needed | Time (agent) | Tokens out | Writing | Run record |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-26 | muse-glimmer-1.5 | default (`xhigh`) | 24 / 24 | **27 / 27** | 1 | 11 min 39 s | 19,817 | 28.5 tok/s | [145d13cd](runs/2026-12-26_muse-glimmer-1.5_xhigh_145d13cd.md) |
+| 2026-12-26 | qwen4 | default (`high`) | 24 / 24 | **27 / 27** | 1 | 5 min 12 s (18.5 s loading) | 11,857 | 40.7 tok/s | [a680bb8a](runs/2026-12-26_qwen4_high_a680bb8a.md) |
+| 2026-12-27 | muse-glimmer-1.5 | `medium` | 24 / 24 | **27 / 27** | 1 | 2 min 20 s (9.4 s loading) | 4,004 | 31.7 tok/s | [69030989](runs/2026-12-27_muse-glimmer-1.5_medium_69030989.md) |
+| 2026-12-27 | gemma4:26b | default | 24 / 24 | **24 / 27** | 1 (with v1) | 4 min 06 s (14.3 s loading) | 18,657 | 81.0 tok/s | [69eee73c](runs/2026-12-27_gemma4-26b_default_69eee73c.md) |
 
-Planned: qwen3.8:27b, gemma4:26b, gemma4:12b, gemma4:e4b; qwen4 with
-`think: low`; muse-glimmer-1.5 with `think: low`.
+Planned (with test set v2): qwen3.8:27b, qwen2.5-coder:14b and 32b,
+gemma4:12b, gemma4:e4b; qwen4 with `think: low`; muse-glimmer-1.5 with
+`think: low`.
+
+## Test set v2 (2026-12-27)
+
+gemma4:26b passed all 24 tests of v1 with code that keeps the header path
+by the depth of a list instead of by level, and counts every `#` of a
+heading line as its level. Three cases the specification covers and v1
+did not test:
+
+- `## C# basics` after `## Intro` gave `Lang > Intro > C# basics` (level 3
+  from the `#` in the title);
+- a document starting with `## B` gave the path `Root > B`;
+- `# A`, `### C`, `### E` gave `A > C > E` for E.
+
+v2 adds a test for each. All saved solutions were scored again with v2:
+the other three pass 27 of 27, gemma4:26b 24 of 27. Runs from now on
+use v2 (copy the new `test_chunker.py` into the project), so their fix
+rounds also see these failures.
 
 ## Notes per run
 
@@ -62,6 +84,14 @@ point, the heading whose next block does not fit, and chose what the
 specification says. The code is plainer than at `xhigh` (blocks as dicts,
 one comment per rule) and handles the same cases.
 
+**gemma4:26b** (default thinking): the fastest writer by far (81 tokens
+a second), so 4 minutes despite 18,657 tokens. Tidy-looking code with a
+docstring per function, and the three hidden bugs above: the path starts
+as `["Root"]` and loses or keeps it by how long the list is, and
+`line.count('#')` is the level. Passed v1 in round 1, so the flow never
+asked it to fix anything. The lesson for the post: 24 of 24 meant "no
+test failed", not "right".
+
 **qwen4** (`high`): twice as fast as glimmer, with less thinking and
 faster writing. Tidy code (docstrings, a `NamedTuple` per block). One
 oddity at the end: the signature says `List[dict]`, and a last line
@@ -71,9 +101,11 @@ in the signature.
 
 ## So far
 
-- Both strong models solve it in round 1, so the task does not separate
-  them, and the fix rounds have not been needed yet. The smaller models
-  and lower thinking levels should show whether the rounds help.
+- glimmer and qwen4 solve it in round 1, at every thinking level tried;
+  gemma4:26b looked as good with v1 and is not. Hidden tests are only as
+  good as their cases: reading the code found what the tests missed.
+- The fix rounds have not been needed yet. The smaller models and lower
+  thinking levels should show whether they help.
 - Time is where they differ, and the thinking level decides most of it:
   muse-glimmer-1.5 took 11 min 39 s at `xhigh` and 2 min 20 s at
   `medium`, both 24 of 24; qwen4 at its default `high` 5 min 12 s. At
@@ -86,5 +118,8 @@ in the signature.
 1. Run the flow, then `vaf flow record <run id>` (or *Run record* in the
    run view).
 2. Save the record as `runs/<date>_<model>_<thinking>_<run id prefix>.md`.
-3. Add a row to the table and a note; check the record for anything
-   private (paths, names) before committing.
+3. Save the code of the answer (the `## Result` block of the record) as
+   `solutions/<same name>.py` and run `python3 rescore.py`.
+4. Add a row to the table and a note; check the record for anything
+   private (paths, names) before committing. When tests are added, rescore
+   all solutions and add a column.

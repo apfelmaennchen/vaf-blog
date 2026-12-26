@@ -72,6 +72,23 @@ def test_a_skipped_level_still_builds_the_path():
     assert chunks[-1]["header_path"] == "A > C"
 
 
+def test_a_hash_in_the_title_does_not_change_the_level():
+    # Added 2026-12-27 (test set v2): a solution counted every # of the line
+    chunks = chunk_markdown("# Lang\n\n## Intro\n\nText.\n\n## C# basics\n\nMore.")
+    assert [c["header_path"] for c in chunks] == ["Lang > Intro", "Lang > C# basics"]
+
+
+def test_a_first_heading_below_level_one_has_no_root_in_its_path():
+    # Added 2026-12-27 (test set v2): "Root" only before the first heading
+    assert chunk_markdown("## B\n\nText.") == [{"content": "## B\n\nText.", "header_path": "B"}]
+
+
+def test_after_a_skipped_level_a_sibling_replaces_its_neighbour():
+    # Added 2026-12-27 (test set v2): the path is kept by level, not by depth
+    chunks = chunk_markdown("# A\n\n### C\n\nc\n\n### E\n\ne")
+    assert [c["header_path"] for c in chunks] == ["A > C", "A > E"]
+
+
 def test_seven_hashes_or_no_space_is_no_heading():
     chunks = chunk_markdown("####### not a heading\n\n#nospace either")
     assert all(c["header_path"] == "Root" for c in chunks)
