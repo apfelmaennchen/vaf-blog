@@ -26,6 +26,9 @@ Later: Teaching a local model to draw a giraffe (draft).
   install it and set up a first project."; no time, it is not measured); the posts themselves only name the steps of their own example.
 
 ## Benchmarks (each with how to run it yourself)
+0. **Code bench** (collecting): a model writes a Python module from a specification, hidden tests
+   check it, failures go back for up to two more rounds; the harness around a coding model. Evidence
+   and results in `benchmarks/code-bench/`.
 1. Measure your own models: `vaf bench` (drafted)
 2. Which local model can build a workflow? `vaf bench-build`: the requests, how long, how often right,
    what more thinking, a bigger model and a planner did not change

@@ -1,0 +1,77 @@
+# Code bench
+
+A coding test for local models in VAF, with the harness around it: the
+model writes a Python module from a specification, code runs hidden tests,
+and while tests fail the model gets its code and the failures back, for up
+to three rounds in all.
+
+## What is run
+
+- `project/`: copy into a VAF project (its contents next to the project's
+  `agents/`, `tasks/`, `flows/`).
+  - `flows/code_bench.md`: the flow (spec → write → test → fix rounds → report).
+  - `agents/python_coder.md`: the agent, no tools; only `num_ctx: default`,
+    so each model runs with its own default thinking unless a run says
+    otherwise.
+  - `tasks/write_code.md`, `tasks/fix_code.md`.
+  - `bench/chunker/TASK.md`: the task, a Markdown chunker (blocks,
+    headings and their path, packing whole blocks, splitting large tables
+    with the header repeated).
+  - `bench/chunker/test_chunker.py`: 24 hidden tests, plain asserts.
+- `reference/chunker.py`: a reference solution, 24 of 24, only to check
+  the tests. A naive solution (split at blank lines, no path, no code
+  blocks or tables) passes 12 of 24.
+
+Run: `vaf flow run code_bench` (the defaults point at the chunker). The
+model: `model:` in `agents/python_coder.md`, the thinking level as
+`think:` there.
+
+## Setup
+
+Ryzen AI Max 385, 64 GB shared memory, Linux, Vulkan, Ollama 0.40.26,
+`num_ctx` 32768. One run per row unless noted.
+
+## Results
+
+| Date | Model | Thinking | Round 1 | Rounds needed | Time (agent) | Tokens out | Writing | Run record |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-26 | muse-glimmer-1.5 | default (`xhigh`) | **24 / 24** | 1 | 11 min 39 s | 19,817 | 28.5 tok/s | [145d13cd](runs/2026-12-26_muse-glimmer-1.5_xhigh_145d13cd.md) |
+| 2026-12-26 | qwen4 | default (`high`) | **24 / 24** | 1 | 5 min 12 s (18.5 s loading) | 11,857 | 40.7 tok/s | [a680bb8a](runs/2026-12-26_qwen4_high_a680bb8a.md) |
+
+Planned: qwen3.8:27b, gemma4:26b, gemma4:12b, gemma4:e4b; muse-glimmer-1.5
+with `think: medium`, qwen4 with `think: low`.
+
+## Notes per run
+
+**muse-glimmer-1.5** (`xhigh`): about 1,500 of the 19,817 tokens are
+the code, the rest thinking (over 80,000 characters in the record). Its
+thinking starts with a copy of the instruction and the specification:
+Ollama formats this model in its own code (`RENDERER glimmer-1.5`,
+`PARSER glimmer`, no template), the copy most likely comes from there.
+The code: blocks first, then large blocks split, then chunks packed;
+small helpers per kind of block; the case "heading, and the next block
+does not fit beside it" exactly as specified. 19,849 MiB of graphics
+memory by `amdgpu_top` (`ollama ps` says 3.3 GB).
+
+**qwen4** (`high`): twice as fast as glimmer, with less thinking and
+faster writing. Tidy code (docstrings, a `NamedTuple` per block). One
+oddity at the end: the signature says `List[dict]`, and a last line
+patches the annotation to the specified `list[dict[str, str]]`
+(`chunk_markdown.__annotations__["return"] = ...`) instead of writing it
+in the signature.
+
+## So far
+
+- Both strong models solve it in round 1, so the task does not separate
+  them, and the fix rounds have not been needed yet. The smaller models
+  and lower thinking levels should show whether the rounds help.
+- Time is where they differ: thinking `xhigh` against `high`, and 28.5
+  against 40.7 tokens a second.
+
+## Adding a run
+
+1. Run the flow, then `vaf flow record <run id>` (or *Run record* in the
+   run view).
+2. Save the record as `runs/<date>_<model>_<thinking>_<run id prefix>.md`.
+3. Add a row to the table and a note; check the record for anything
+   private (paths, names) before committing.
