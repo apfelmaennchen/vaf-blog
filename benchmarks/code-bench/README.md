@@ -42,8 +42,9 @@ Ryzen AI Max 385, 64 GB shared memory, Linux, Vulkan, Ollama 0.40.26,
 | 2026-12-26 | qwen4 | default (`high`) | 24 / 24 | **27 / 27** | 1 | 5 min 12 s (18.5 s loading) | 11,857 | 40.7 tok/s | [a680bb8a](runs/2026-12-26_qwen4_high_a680bb8a.md) |
 | 2026-12-27 | muse-glimmer-1.5 | `medium` | 24 / 24 | **27 / 27** | 1 | 2 min 20 s (9.4 s loading) | 4,004 | 31.7 tok/s | [69030989](runs/2026-12-27_muse-glimmer-1.5_medium_69030989.md) |
 | 2026-12-27 | gemma4:26b | default | 24 / 24 | **24 / 27** | 1 (with v1) | 4 min 06 s (14.3 s loading) | 18,657 | 81.0 tok/s | [69eee73c](runs/2026-12-27_gemma4-26b_default_69eee73c.md) |
+| 2026-12-27 | qwen2.5-coder:14b | none (no thinking) | 7 / 24 | 6 / 27 (round 3) | 3, not solved: 7 → 7 → 6 | 2 min 27 s for 3 rounds | 1,060 a round | 24 tok/s | [cb349bb0](runs/2026-12-27_qwen2.5-coder-14b_none_cb349bb0.md) |
 
-Planned (with test set v2): qwen3.8:27b, qwen2.5-coder:14b and 32b,
+Planned (with test set v2): qwen3.8:27b, qwen2.5-coder:32b,
 gemma4:12b, gemma4:e4b; qwen4 with `think: low`; muse-glimmer-1.5 with
 `think: low`.
 
@@ -92,6 +93,24 @@ as `["Root"]` and loses or keeps it by how long the list is, and
 asked it to fix anything. The lesson for the post: 24 of 24 meant "no
 test failed", not "right".
 
+**qwen2.5-coder:14b** (no thinking; still test set v1): the first run
+with fix rounds, and they did nothing. Round 1: 7 of 24. Round 2 returned
+the **same module, character for character**: the round 3 prompt was
+identical to round 2's (2,856 tokens, read from the cache at 58,786 a
+second). Round 3, the same prompt again, gave a shorter module: 6 of 24.
+The code reads only `# ` as a heading (so `## B` is a paragraph) and lets
+a heading swallow the lines after it. Seventeen failures at once, each a
+test name and an assert line, were more than it could act on. Only the
+round 3 code is complete in the record (`solutions/…_round3.py`, 6 of 27
+with v2).
+
+Two things the run shows about the flow: when the fixed code equals the
+code before, another round with the same prompt is wasted (a check could
+say "unchanged" or stop); and in `fix_code` the code sits inside a
+```` ```python ```` block and VAF's markers for outside data
+(`<external_data input="code">`), which a weak model may read as part of
+the code. Not changed yet: the runs so far stay comparable.
+
 **qwen4** (`high`): twice as fast as glimmer, with less thinking and
 faster writing. Tidy code (docstrings, a `NamedTuple` per block). One
 oddity at the end: the signature says `List[dict]`, and a last line
@@ -104,8 +123,9 @@ in the signature.
 - glimmer and qwen4 solve it in round 1, at every thinking level tried;
   gemma4:26b looked as good with v1 and is not. Hidden tests are only as
   good as their cases: reading the code found what the tests missed.
-- The fix rounds have not been needed yet. The smaller models and lower
-  thinking levels should show whether they help.
+- The fix rounds were needed once so far, by qwen2.5-coder:14b, and did
+  not help: an unchanged module, then a worse one. A model that cannot
+  solve it in one go did not learn it from the failures either.
 - Time is where they differ, and the thinking level decides most of it:
   muse-glimmer-1.5 took 11 min 39 s at `xhigh` and 2 min 20 s at
   `medium`, both 24 of 24; qwen4 at its default `high` 5 min 12 s. At
