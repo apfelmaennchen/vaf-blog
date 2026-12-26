@@ -37,9 +37,10 @@ Ryzen AI Max 385, 64 GB shared memory, Linux, Vulkan, Ollama 0.40.26,
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-26 | muse-glimmer-1.5 | default (`xhigh`) | **24 / 24** | 1 | 11 min 39 s | 19,817 | 28.5 tok/s | [145d13cd](runs/2026-12-26_muse-glimmer-1.5_xhigh_145d13cd.md) |
 | 2026-12-26 | qwen4 | default (`high`) | **24 / 24** | 1 | 5 min 12 s (18.5 s loading) | 11,857 | 40.7 tok/s | [a680bb8a](runs/2026-12-26_qwen4_high_a680bb8a.md) |
+| 2026-12-27 | muse-glimmer-1.5 | `medium` | **24 / 24** | 1 | 2 min 20 s (9.4 s loading) | 4,004 | 31.7 tok/s | [69030989](runs/2026-12-27_muse-glimmer-1.5_medium_69030989.md) |
 
-Planned: qwen3.8:27b, gemma4:26b, gemma4:12b, gemma4:e4b; muse-glimmer-1.5
-with `think: medium`, qwen4 with `think: low`.
+Planned: qwen3.8:27b, gemma4:26b, gemma4:12b, gemma4:e4b; qwen4 with
+`think: low`; muse-glimmer-1.5 with `think: low`.
 
 ## Notes per run
 
@@ -53,6 +54,14 @@ small helpers per kind of block; the case "heading, and the next block
 does not fit beside it" exactly as specified. 19,849 MiB of graphics
 memory by `amdgpu_top` (`ollama ps` says 3.3 GB).
 
+**muse-glimmer-1.5** (`medium`): the same result in a fifth of the time
+and a fifth of the tokens (4,004 against 19,817). Its thinking (about
+9,000 characters) starts with its own short summary of the task, not with
+a copy of it: the copy came only with `xhigh`. It weighed the one unclear
+point, the heading whose next block does not fit, and chose what the
+specification says. The code is plainer than at `xhigh` (blocks as dicts,
+one comment per rule) and handles the same cases.
+
 **qwen4** (`high`): twice as fast as glimmer, with less thinking and
 faster writing. Tidy code (docstrings, a `NamedTuple` per block). One
 oddity at the end: the signature says `List[dict]`, and a last line
@@ -65,8 +74,12 @@ in the signature.
 - Both strong models solve it in round 1, so the task does not separate
   them, and the fix rounds have not been needed yet. The smaller models
   and lower thinking levels should show whether the rounds help.
-- Time is where they differ: thinking `xhigh` against `high`, and 28.5
-  against 40.7 tokens a second.
+- Time is where they differ, and the thinking level decides most of it:
+  muse-glimmer-1.5 took 11 min 39 s at `xhigh` and 2 min 20 s at
+  `medium`, both 24 of 24; qwen4 at its default `high` 5 min 12 s. At
+  `medium`, glimmer is the fastest so far, even writing slower (31.7
+  against 40.7 tokens a second), because it writes a third of qwen4's
+  tokens.
 
 ## Adding a run
 
