@@ -22,4 +22,10 @@ Record: [5c087644](runs/2026-12-27_collect-sources_gemma4-12b_5c087644.md) (5 mi
 
 ## Synthesize documents
 
-To come: the run on `local-prompts` with gemma4:26b (`text_summarizer`).
+Question: "What rules for tool calling prompts hold for local models, and
+where do Qwen, Gemma and Mistral differ?", gemma4:26b (`text_summarizer`).
+
+| Run | What happened | Record |
+|---|---|---|
+| before the fix (2026-12-27) | 24 documents, 61 model calls (36 parts, 24 overviews, the dossier), 3 min 40 s. 20 of the 36 part summaries said "holds nothing on the focus" (e.g. a Gemma function calling tutorial, Mistral's function calling docs): the question compares three models, each document is about one. The dossier set 13 sources aside; the check found one source neither cited nor named, and three cited and still listed as not used. | [de5560f3](runs/2026-12-27_synthesize_gemma4-26b_before-fix_de5560f3.md) |
+| after the fix | to come: the same question with the fixed summarizer tasks | |
