@@ -38,6 +38,26 @@ With your own report, contract or manuscript, there's no memory to fill
 the gaps. The skipped parts are just gone, and the summary sounds
 exactly as sure of itself.
 
+**Update, 27 December.** A reader suggested the obvious control: ask the
+same model without the book. I did, and ran the 32k chat once more with
+it.
+
+- **Without the book:** 24 seconds, a clean overview of the themes and
+  characters, all from memory, nothing wrong. For this question, better
+  than either chat that had the book.
+- **With the book, again:** this time it read in order, ten calls, 66 %
+  of the book, nothing skipped. Then it hit VAF's limit of ten tool
+  rounds. And its context had stayed at about 27,000 tokens since the
+  fourth call, because older tool results get shortened to fit 32k: by
+  the time it wrote, the early chapters were gone. The answer covered
+  chapters 11 to 18, about a quarter of the book. No Walton, no creation,
+  no ending. And again, no word that anything was missing.
+
+So this time the model wasn't the problem: it read diligently. The
+harness around it was: a cap on tool rounds and a context that forgets
+the start. That's the case for a flow, where every call starts small and
+fresh. What stays the model's fault: it never said it hadn't finished.
+
 The rest of this post is about doing it properly: a flow that reads
 every page, what still goes wrong, why search isn't the answer, and how
 small a model you can get away with.
