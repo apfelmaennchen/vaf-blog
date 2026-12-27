@@ -52,6 +52,44 @@ Night run (test set v2, results to come): mistral-5-nano (`low`),
 gemma4:e4b, qwen2.5-coder:32b, devstral-small-2:24b, qwen3.5:9b; qwen4 and
 muse-glimmer-1.5 with `think: low`.
 
+## Beyond the tests: length, structure, speed, a large document
+
+`python3 metrics.py solutions reference/chunker.py` (2026-12-27): code
+lines (no comments, docstrings or blank lines), functions, branches
+(`if`, loops, `and`/`or`, comprehensions), deepest nesting, the time for
+a generated Markdown document of 2.9 MB (400 sections with paragraphs,
+lists, tables up to 300 rows, code blocks; best of 3, on this machine),
+and whether its chunks are the same as the reference solution's.
+
+| Solution | Code lines | Functions | Branches | Nesting | 2.9 MB in | Chunks | Same as reference |
+|---|---|---|---|---|---|---|---|
+| reference | 91 | 5 | 38 | 6 | 30 ms | 2,694 | – |
+| muse-glimmer-1.5 `xhigh` | 172 | 7 | 53 | 5 | 29 ms | 2,694 | yes |
+| muse-glimmer-1.5 `medium` | 204 | 11 | 54 | 4 | 30 ms | 2,694 | yes |
+| qwen4 `high` | 150 | 9 | 46 | 4 | 36 ms | 2,694 | yes |
+| qwen3.8:27b | 160 | 11 | 46 | 5 | 34 ms | 2,694 | yes |
+| gemma4:31b | 163 | 10 | 61 | 5 | 36 ms | 2,694 | yes |
+| gemma4:26b | 152 | 11 | 52 | 7 | 33 ms | 2,694 | **no** |
+| gemma4:12b (round 3) | 133 | 3 | 58 | 7 | 50 ms | 7,122 | **no** |
+| qwen3-coder:30b (round 3) | 154 | 5 | 43 | 5 | 42 ms | 1,716 | **no** |
+| qwen2.5-coder:14b (round 3) | 125 | 5 | 32 | 6 | **crash** (IndexError) | – | – |
+
+- **Speed tells nothing apart**: every working solution chunks 2.9 MB in
+  30 to 50 ms, the reference too. None is quadratic in a way this input
+  shows.
+- **Length does, a little**: the models write 1.5 to 2.2 times the
+  reference's code lines, glimmer `medium` the most (one comment per rule
+  was not counted; its helpers were). Shorter is not better here: qwen4
+  (150) and gemma4:26b (152) are close, and only one is right.
+- **The large document is a second test**: every solution with 27 of 27
+  gives exactly the reference's 2,694 chunks. gemma4:26b, at 24 of 27,
+  gives the same number of chunks with different header paths; gemma4:12b
+  (25 of 27) packs badly on real text (7,122 chunks); qwen2.5-coder:14b
+  crashes on it. A realistic input finds what a list of small cases
+  misses, cheaply: the reference solution is the answer key.
+- Deep nesting (7) went with the two gemma solutions that are wrong; one
+  measurement, not a rule.
+
 ## Test set v2 (2026-12-27)
 
 gemma4:26b passed all 24 tests of v1 with code that keeps the header path
