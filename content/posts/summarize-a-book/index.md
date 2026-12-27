@@ -2,7 +2,7 @@
 title: "Summarizing a book with a local model"
 date: 2026-12-27
 tags: [flows, summaries, knowledge base, local models]
-draft: true
+draft: false
 image: "run-hoelderlin.png"
 ---
 
@@ -243,6 +243,6 @@ How much of the book did it actually read?
 
 New to VAF? [Getting started](https://github.com/apfelmaennchen/VisualAgentForge/blob/main/docs/getting-started.md) shows how to install it and set up a first project.
 
-Next post: [from a question to a dossier](../from-question-to-dossier/),
-where this flow summarizes every document in a folder, and another one
-collects the documents first.
+Next post, in a week: from a question to a dossier, where this flow
+summarizes every document in a folder, and another one collects the
+documents first.
