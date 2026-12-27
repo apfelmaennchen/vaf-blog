@@ -2,7 +2,7 @@
 functions, branches, deepest nesting, time for a 2.9 MB Markdown document
 (best of 3) and whether its chunks equal the reference solution's.
 Run: python3 metrics.py solutions reference/chunker.py"""
-import ast, importlib.util, io, random, sys, time, tokenize
+import ast, importlib.util, io, random, signal, sys, time, tokenize
 from pathlib import Path
 
 def code_lines(src):
@@ -42,15 +42,23 @@ want = ref.chunk_markdown(doc)
 print(f"{'solution':52} {'lines':>5} {'funcs':>5} {'branch':>6} {'nest':>4} {'ms':>7} {'chunks':>6} same")
 for p in sorted(Path(sys.argv[1]).glob("*.py")):
     src = p.read_text()
+    try:
+        compile(src, p.name, "exec")
+    except SyntaxError as e:
+        print(f"{p.stem:52} {'':>5} {'':>5} {'':>6} {'':>4} {'syntax':>7} {'':>6} SyntaxError line {e.lineno}")
+        continue
     spec = importlib.util.spec_from_file_location("m" + p.stem.replace("-", "_").replace(".", "_"), p)
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     best = None
+    signal.signal(signal.SIGALRM, lambda *a: (_ for _ in ()).throw(TimeoutError("over 20 s")))
+    signal.alarm(20)
     try:
         for _ in range(3):
             t = time.perf_counter(); res = m.chunk_markdown(doc); dt = time.perf_counter() - t
             best = dt if best is None else min(best, dt)
         ms, n, same = f"{best*1000:7.0f}", f"{len(res):6}", "yes" if res == want else "no"
     except Exception as e:
-        ms, n, same = "crash", "", type(e).__name__
+        ms, n, same = ("hangs" if isinstance(e, TimeoutError) else "crash"), "", type(e).__name__
+    signal.alarm(0)
     b, f, d = complexity(src)
     print(f"{p.stem:52} {code_lines(src):5} {f:5} {b:6} {d:4} {ms:>7} {n:>6} {same}")

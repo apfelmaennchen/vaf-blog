@@ -15,6 +15,9 @@ for solution in sorted((HERE / "solutions").glob("*.py")):
         for f in TESTS.parent.iterdir():  # the tests and their data (big_document*)
             if f.is_file() and f.suffix in (".py", ".json"):
                 shutil.copy(f, Path(tmp) / f.name)
-        out = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", TESTS.name],
-                             cwd=tmp, capture_output=True, text=True).stdout.strip().splitlines()
+        try:
+            out = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", TESTS.name],
+                                 cwd=tmp, capture_output=True, text=True, timeout=60).stdout.strip().splitlines()
+        except subprocess.TimeoutExpired:
+            out = ["did not finish within 60 s (an endless loop)"]
         print(f"{solution.stem:50} {out[-1] if out else 'no output'}")

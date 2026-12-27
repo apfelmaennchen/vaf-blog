@@ -51,11 +51,18 @@ Ryzen AI Max 385, 64 GB shared memory, Linux, Vulkan, Ollama 0.40.26,
 | 2026-12-27 | gemma4:31b | default (`true`) | (ran with v2) | **28 / 28** | 1 | 5 min 58 s (14.3 s loading) | 9,850 | 29.1 tok/s | [77d9d4d8](runs/2026-12-27_gemma4-31b_default_77d9d4d8.md) |
 | 2026-12-27 | mistral-5-nano | `low` | (ran with v2) | **28 / 28** | 1 | 9 min 15 s (23.5 s loading) | 22,488 | 42.5 tok/s | [55172426](runs/2026-12-27_mistral-5-nano_low_55172426.md) |
 | 2026-12-27 | gemma4:e4b | default (`true`) | (ran with v2) | 0 / 28 (round 3) | 3, not solved: 0 → 0 → 0 (the code crashes) | 3 min 40 s for 3 rounds | 21,536 (8,555 + 6,722 + 6,259) | 100–106 tok/s | [d452f452](runs/2026-12-27_gemma4-e4b_default_d452f452.md) |
+| 2026-12-27 | muse-glimmer-1.5 | `low` | (v3, flow v2) | **28 / 28** | 1 | **1 min 28 s** (11.8 s loading) | 2,536 | 35.0 tok/s | [bc34727d](runs/2026-12-27_muse-glimmer-1.5_low_bc34727d.md) |
+| 2026-12-27 | inkling-2-mini | `medium` | (v3, flow v2) | **28 / 28** | 1 | 9 min 52 s (12.8 s loading) | 22,909 | 39.8 tok/s | [348cfe0f](runs/2026-12-27_inkling-2-mini_medium_348cfe0f.md) |
+| 2026-12-27 | qwen4 | `low` | (v3, flow v2) | 0 / 28 (round 3; round 2 had 27) | 3: 13 → **27** → 0 (context full) | 14 min 45 s for 3 rounds | 41,641 (10,032 + 2,002 + 29,607) | 45–69 tok/s | [bb775a20](runs/2026-12-27_qwen4_low_bb775a20.md) |
+| 2026-12-27 | qwen3.5:9b | default | (v3, flow v2) | 0 / 28 (round 3, syntax error) | 3, not solved: 5 → 0 → 0 | 4 min 19 s for 3 rounds | 8,814 (2,641 + 2,843 + 3,330) | 36 tok/s | [9e0d8e31](runs/2026-12-27_qwen3.5-9b_default_9e0d8e31.md) |
+| 2026-12-27 | qwen2.5-coder:32b | `false` (no thinking) | (v3, flow v2) | 4 / 28 (round 3) | 3, not solved: 4 → 4 → 4 | 5 min 05 s for 3 rounds | about 1,000 a round | 11.2 tok/s | [cdb79fd9](runs/2026-12-27_qwen2.5-coder-32b_none_cdb79fd9.md) |
+| 2026-12-27 | devstral-small-2:24b | `false` (no thinking) | (v3, flow v2) | 0 / 28 (endless loop) | 3, not solved: 0 → 0 → 0 | 7 min 51 s for 3 rounds | 1,260 a round | 14 tok/s | [e87f26ab](runs/2026-12-27_devstral-small-2-24b_none_e87f26ab.md) |
 | 2026-12-27 | qwen3-coder:30b | `false` (no thinking) | (ran with v2) | 11 / 28 (round 3) | 3, not solved: 11 → 11 → 11 | 1 min 20 s for 3 rounds | about 1,700 a round | 76–81 tok/s | [d5bbe02b](runs/2026-12-27_qwen3-coder-30b_none_d5bbe02b.md) |
 | 2026-12-27 | qwen2.5-coder:14b | `false` (no thinking) | 7 / 24 | 6 / 28 (round 3) | 3, not solved: 7 → 7 → 6 | 2 min 27 s for 3 rounds | 1,060 a round | 24 tok/s | [cb349bb0](runs/2026-12-27_qwen2.5-coder-14b_none_cb349bb0.md) |
 
-Night run (test set v2, results to come): qwen2.5-coder:32b, devstral-small-2:24b, qwen3.5:9b; qwen4 and
-muse-glimmer-1.5 with `think: low`.
+The second night (test set v3 and flow v2, so the fix rounds got the new
+messages): muse-glimmer-1.5 and qwen4 with `think: low`, inkling-2-mini
+with `medium`, qwen3.5:9b, qwen2.5-coder:32b, devstral-small-2:24b.
 
 ## Flow v2 (2026-12-27)
 
@@ -88,6 +95,18 @@ raised at chunker.py line 53: …"; a module with a syntax error gives
 The runs before this used flow v1; their round 1 is unaffected (the
 first prompt did not change), only the fix rounds can differ.
 
+## A fourth gap in the flow (not changed yet)
+
+qwen4 `low` had 27 of 28 in round 2 and nothing in round 3: the context
+filled up with thinking, and VAF's "No answer: the context was full"
+note was tested as if it were the module. Two changes would keep such a
+run from throwing away its best code:
+
+- an answer without a code block is reported as that ("your answer held
+  no code") instead of being run as Python;
+- the report gives the **best** round's code and score, not only the
+  last round's, and the run's result is that best round.
+
 ## Beyond the tests: length, structure, speed, a large document
 
 `python3 metrics.py solutions reference/chunker.py` (2026-12-27): code
@@ -106,10 +125,16 @@ and whether its chunks are the same as the reference solution's.
 | qwen3.8:27b | 160 | 11 | 46 | 5 | 34 ms | 2,694 | yes |
 | gemma4:31b | 163 | 10 | 61 | 5 | 36 ms | 2,694 | yes |
 | mistral-5-nano `low` | 172 | 10 | 48 | 4 | 29 ms | 2,694 | yes |
+| muse-glimmer-1.5 `low` | 183 | 11 | 57 | 4 | 30 ms | 2,694 | yes |
+| inkling-2-mini `medium` | 170 | 10 | 55 | 5 | 32 ms | 2,694 | yes |
 | gemma4:26b | 152 | 11 | 52 | 7 | 33 ms | 2,694 | **no** |
 | gemma4:12b (round 3) | 133 | 3 | 58 | 7 | 50 ms | 7,122 | **no** |
 | qwen3-coder:30b (round 3) | 154 | 5 | 43 | 5 | 42 ms | 1,716 | **no** |
 | qwen2.5-coder:14b (round 3) | 125 | 5 | 32 | 6 | **crash** (IndexError) | – | – |
+| qwen2.5-coder:32b (round 3) | 110 | 4 | 40 | 6 | **crash** (TypeError) | – | – |
+| gemma4:e4b (round 3) | 129 | 5 | 39 | 6 | **crash** (TypeError) | – | – |
+| devstral-small-2:24b (round 3) | 134 | 2 | 50 | 7 | **hangs** (over 20 s) | – | – |
+| qwen3.5:9b (round 3) | – | – | – | – | **syntax error** (line 146) | – | – |
 
 - **Speed tells nothing apart**: every working solution chunks 2.9 MB in
   30 to 50 ms, the reference too. None is quadratic in a way this input
@@ -235,6 +260,37 @@ comparable): when tests fail with an exception, name the line of the
 model's module where it was raised, once, instead of 27 test lines with
 the same error.
 
+**Second night** (test set v3, flow v2):
+
+- **muse-glimmer-1.5 `low`**: 28 of 28 in **1 min 28 s** with 2,536
+  tokens, the fastest right run of all. Glimmer was right at every
+  level: `xhigh` 11:39, `medium` 2:20, `low` 1:28.
+- **inkling-2-mini `medium`**: 28 of 28 in round 1, 9:52 with 22,909
+  tokens.
+- **qwen4 `low`**: the run that shows a gap in the flow. Round 1: 13 of
+  28. Round 2: **27 of 28**, only the large document wrong (tables cut
+  into pieces of one row each; the test named chunk 1 and its start).
+  Round 3 then thought 29,607 tokens, filled the 32k context and gave
+  no code at all: VAF's note "No answer: the context was full …" went
+  into the tests as the module and failed as a syntax error. The round 2
+  code, the best of the run, is lost: the report keeps only the last
+  round, and the record shows it cut short. At `high` it was 28 of 28 in
+  round 1.
+- **qwen3.5:9b** (default): 5, then a syntax error twice (0, 0). The new
+  message named the line (`chunker.py line 146`); round 3 broke it again.
+- **qwen2.5-coder:32b** (no thinking): 4 of 28 in every round; round 3
+  returned round 2's module unchanged. Size did not help the old coder
+  (the 14B had 7).
+- **devstral-small-2:24b** (no thinking): its module never finished:
+  every round ran into the 60 s limit of the tests (an endless loop), and
+  rounds 2 and 3 returned the same module, round 3 even after being told
+  it was unchanged.
+
+The new messages of flow v2 did not turn a failing run into a passing
+one: what failed without thinking failed with better feedback too. They
+made the failures readable (one line per crash, with the line in the
+module).
+
 **qwen3-coder:30b** (no thinking; test set v2; the first run of the
 night script): fast, 1 min 20 s for all three rounds at about 80 tokens
 a second, and wrong in the same way three times: 11 of 27. Even the
@@ -275,8 +331,8 @@ in the signature.
 
 ## So far
 
-- glimmer, qwen4, qwen3.8:27b, gemma4:31b and mistral-5-nano solve it
-  in round 1;
+- glimmer (at every level), qwen4 (`high`), qwen3.8:27b, gemma4:31b,
+  mistral-5-nano and inkling-2-mini solve it in round 1;
   gemma4:26b looked as good with v1 and is not (its dense sibling 31B
   is). Hidden tests are only as
   good as their cases: reading the code found what the tests missed.
