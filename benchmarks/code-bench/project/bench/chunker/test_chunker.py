@@ -213,3 +213,30 @@ def test_no_chunk_is_empty_or_a_bare_heading():
         for c in contents(chunk_markdown(text, max_tokens=max_tokens)):
             assert c.strip()
             assert not re.fullmatch(r"#{1,6} .*", c)
+
+
+# --- a large document (test set v3, 2026-12-27) ------------------------------
+
+def test_a_large_document_gives_the_expected_chunks():
+    """2.9 MB of generated Markdown (big_document.py), compared chunk by
+    chunk with the expected header paths and content hashes. Small cases
+    missed what this finds: header paths wrong for hundreds of chunks,
+    packing that makes three times as many chunks, a crash on real text."""
+    import hashlib
+    import json
+    from pathlib import Path
+
+    from big_document import big_document
+
+    expected = json.loads((Path(__file__).parent / "big_document_expected.json").read_text(encoding="utf-8"))
+    doc = big_document()
+    assert len(doc) == expected["characters"], "the generated document differs from the one the expectation was made for"
+    got = chunk_markdown(doc)
+    want = expected["chunks"]
+    for i, (chunk, (path, digest)) in enumerate(zip(got, want)):
+        assert chunk["header_path"] == path, (
+            f"chunk {i} of the large document: header_path {chunk['header_path']!r}, expected {path!r}")
+        assert hashlib.sha256(chunk["content"].encode()).hexdigest()[:12] == digest, (
+            f"chunk {i} of the large document (header_path {path!r}) has other content than expected; "
+            f"it starts {chunk['content'][:80]!r}")
+    assert len(got) == len(want), f"the large document gives {len(got)} chunks, expected {len(want)}"

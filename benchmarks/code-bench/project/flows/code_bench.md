@@ -11,7 +11,7 @@ inputs:
   - name: test_file
     type: text
     label: Hidden tests
-    description: A Python file with test_ functions and plain asserts, a path in the project folder (the model never sees it)
+    description: A Python file with test_ functions and plain asserts, a path in the project folder (the model never sees it); .py and .json files beside it are copied along
     default: bench/chunker/test_chunker.py
   - name: module
     type: text
@@ -185,7 +185,11 @@ def run_tests(answer, test_file, module, round_no, earlier):
     tests = Path(test_file)
     with tempfile.TemporaryDirectory() as tmp:
         Path(tmp, module + ".py").write_text(code, encoding="utf-8")
-        Path(tmp, tests.name).write_text(tests.read_text(encoding="utf-8"), encoding="utf-8")
+        # The tests and the files beside them they read (e.g. big_document.py
+        # and its expected chunks); the specification stays out
+        for f in tests.parent.iterdir():
+            if f.is_file() and f.suffix in (".py", ".json"):
+                Path(tmp, f.name).write_bytes(f.read_bytes())
         Path(tmp, "_runner.py").write_text(RUNNER, encoding="utf-8")
         try:
             run = subprocess.run([sys.executable, "_runner.py", tests.stem], cwd=tmp, capture_output=True,

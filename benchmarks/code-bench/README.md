@@ -17,11 +17,15 @@ to three rounds in all.
   - `bench/chunker/TASK.md`: the task, a Markdown chunker (blocks,
     headings and their path, packing whole blocks, splitting large tables
     with the header repeated).
-  - `bench/chunker/test_chunker.py`: 27 hidden tests, plain asserts
-    (test set v2, 2026-12-27; v1 had 24, see below).
-- `reference/chunker.py`: a reference solution, 27 of 27, only to check
+  - `bench/chunker/test_chunker.py`: 28 hidden tests, plain asserts
+    (test set v3, 2026-12-27; v1 had 24, v2 27, see below).
+  - `bench/chunker/big_document.py`, `big_document_expected.json`: the
+    large document of the last test, generated with a fixed seed (2.9 MB,
+    not stored), and the reference's chunks as header path and content
+    hash. The flow copies `.py` and `.json` files beside the tests along.
+- `reference/chunker.py`: a reference solution, 28 of 28, only to check
   the tests. A naive solution (split at blank lines, no path, no code
-  blocks or tables) passes 13 of 27.
+  blocks or tables) passed 13 of the 27 of v2.
 - `solutions/`: the code of every run, taken from its record, so all can
   be scored again when tests are added: `python3 rescore.py`.
 
@@ -36,20 +40,20 @@ Ryzen AI Max 385, 64 GB shared memory, Linux, Vulkan, Ollama 0.40.26,
 
 ## Results
 
-| Date | Model | Thinking | Round 1 (v1, 24) | Rescored (v2, 27) | Rounds needed | Time (agent) | Tokens out | Writing | Run record |
+| Date | Model | Thinking | Round 1 (v1, 24) | Rescored (v3, 28) | Rounds needed | Time (agent) | Tokens out | Writing | Run record |
 |---|---|---|---|---|---|---|---|---|---|
-| 2026-12-26 | muse-glimmer-1.5 | default (`xhigh`) | 24 / 24 | **27 / 27** | 1 | 11 min 39 s | 19,817 | 28.5 tok/s | [145d13cd](runs/2026-12-26_muse-glimmer-1.5_xhigh_145d13cd.md) |
-| 2026-12-26 | qwen4 | default (`high`) | 24 / 24 | **27 / 27** | 1 | 5 min 12 s (18.5 s loading) | 11,857 | 40.7 tok/s | [a680bb8a](runs/2026-12-26_qwen4_high_a680bb8a.md) |
-| 2026-12-27 | muse-glimmer-1.5 | `medium` | 24 / 24 | **27 / 27** | 1 | 2 min 20 s (9.4 s loading) | 4,004 | 31.7 tok/s | [69030989](runs/2026-12-27_muse-glimmer-1.5_medium_69030989.md) |
-| 2026-12-27 | gemma4:26b | default (`true`; gemma4 knows only on/off) | 24 / 24 | **24 / 27** | 1 (with v1) | 4 min 06 s (14.3 s loading) | 18,657 | 81.0 tok/s | [69eee73c](runs/2026-12-27_gemma4-26b_default_69eee73c.md) |
-| 2026-12-27 | qwen3.8:27b | default (`medium`) | (ran with v2) | **27 / 27** | 1 | 6 min 37 s (15.5 s loading) | 11,831 | 31.4 tok/s | [7323b80e](runs/2026-12-27_qwen3.8-27b_default_7323b80e.md) |
-| 2026-12-27 | gemma4:12b | default (`true`) | (ran with v2) | 25 / 27 (round 3) | 3, not solved: **9 → 10 → 25** | 18 min 58 s for 3 rounds | 58,577 (13,153 + 17,786 + 27,638) | 51–54 tok/s | [7370f6eb](runs/2026-12-27_gemma4-12b_default_7370f6eb.md) |
-| 2026-12-27 | gemma4:31b | default (`true`) | (ran with v2) | **27 / 27** | 1 | 5 min 58 s (14.3 s loading) | 9,850 | 29.1 tok/s | [77d9d4d8](runs/2026-12-27_gemma4-31b_default_77d9d4d8.md) |
-| 2026-12-27 | qwen3-coder:30b | `false` (no thinking) | (ran with v2) | 11 / 27 (round 3) | 3, not solved: 11 → 11 → 11 | 1 min 20 s for 3 rounds | about 1,700 a round | 76–81 tok/s | [d5bbe02b](runs/2026-12-27_qwen3-coder-30b_none_d5bbe02b.md) |
-| 2026-12-27 | qwen2.5-coder:14b | `false` (no thinking) | 7 / 24 | 6 / 27 (round 3) | 3, not solved: 7 → 7 → 6 | 2 min 27 s for 3 rounds | 1,060 a round | 24 tok/s | [cb349bb0](runs/2026-12-27_qwen2.5-coder-14b_none_cb349bb0.md) |
+| 2026-12-26 | muse-glimmer-1.5 | default (`xhigh`) | 24 / 24 | **28 / 28** | 1 | 11 min 39 s | 19,817 | 28.5 tok/s | [145d13cd](runs/2026-12-26_muse-glimmer-1.5_xhigh_145d13cd.md) |
+| 2026-12-26 | qwen4 | default (`high`) | 24 / 24 | **28 / 28** | 1 | 5 min 12 s (18.5 s loading) | 11,857 | 40.7 tok/s | [a680bb8a](runs/2026-12-26_qwen4_high_a680bb8a.md) |
+| 2026-12-27 | muse-glimmer-1.5 | `medium` | 24 / 24 | **28 / 28** | 1 | 2 min 20 s (9.4 s loading) | 4,004 | 31.7 tok/s | [69030989](runs/2026-12-27_muse-glimmer-1.5_medium_69030989.md) |
+| 2026-12-27 | gemma4:26b | default (`true`; gemma4 knows only on/off) | 24 / 24 | **24 / 28** | 1 (with v1) | 4 min 06 s (14.3 s loading) | 18,657 | 81.0 tok/s | [69eee73c](runs/2026-12-27_gemma4-26b_default_69eee73c.md) |
+| 2026-12-27 | qwen3.8:27b | default (`medium`) | (ran with v2) | **28 / 28** | 1 | 6 min 37 s (15.5 s loading) | 11,831 | 31.4 tok/s | [7323b80e](runs/2026-12-27_qwen3.8-27b_default_7323b80e.md) |
+| 2026-12-27 | gemma4:12b | default (`true`) | (ran with v2) | 25 / 28 (round 3) | 3, not solved: **9 → 10 → 25** | 18 min 58 s for 3 rounds | 58,577 (13,153 + 17,786 + 27,638) | 51–54 tok/s | [7370f6eb](runs/2026-12-27_gemma4-12b_default_7370f6eb.md) |
+| 2026-12-27 | gemma4:31b | default (`true`) | (ran with v2) | **28 / 28** | 1 | 5 min 58 s (14.3 s loading) | 9,850 | 29.1 tok/s | [77d9d4d8](runs/2026-12-27_gemma4-31b_default_77d9d4d8.md) |
+| 2026-12-27 | mistral-5-nano | `low` | (ran with v2) | **28 / 28** | 1 | 9 min 15 s (23.5 s loading) | 22,488 | 42.5 tok/s | [55172426](runs/2026-12-27_mistral-5-nano_low_55172426.md) |
+| 2026-12-27 | qwen3-coder:30b | `false` (no thinking) | (ran with v2) | 11 / 28 (round 3) | 3, not solved: 11 → 11 → 11 | 1 min 20 s for 3 rounds | about 1,700 a round | 76–81 tok/s | [d5bbe02b](runs/2026-12-27_qwen3-coder-30b_none_d5bbe02b.md) |
+| 2026-12-27 | qwen2.5-coder:14b | `false` (no thinking) | 7 / 24 | 6 / 28 (round 3) | 3, not solved: 7 → 7 → 6 | 2 min 27 s for 3 rounds | 1,060 a round | 24 tok/s | [cb349bb0](runs/2026-12-27_qwen2.5-coder-14b_none_cb349bb0.md) |
 
-Night run (test set v2, results to come): mistral-5-nano (`low`),
-gemma4:e4b, qwen2.5-coder:32b, devstral-small-2:24b, qwen3.5:9b; qwen4 and
+Night run (test set v2, results to come): gemma4:e4b, qwen2.5-coder:32b, devstral-small-2:24b, qwen3.5:9b; qwen4 and
 muse-glimmer-1.5 with `think: low`.
 
 ## Beyond the tests: length, structure, speed, a large document
@@ -69,6 +73,7 @@ and whether its chunks are the same as the reference solution's.
 | qwen4 `high` | 150 | 9 | 46 | 4 | 36 ms | 2,694 | yes |
 | qwen3.8:27b | 160 | 11 | 46 | 5 | 34 ms | 2,694 | yes |
 | gemma4:31b | 163 | 10 | 61 | 5 | 36 ms | 2,694 | yes |
+| mistral-5-nano `low` | 172 | 10 | 48 | 4 | 29 ms | 2,694 | yes |
 | gemma4:26b | 152 | 11 | 52 | 7 | 33 ms | 2,694 | **no** |
 | gemma4:12b (round 3) | 133 | 3 | 58 | 7 | 50 ms | 7,122 | **no** |
 | qwen3-coder:30b (round 3) | 154 | 5 | 43 | 5 | 42 ms | 1,716 | **no** |
@@ -89,6 +94,18 @@ and whether its chunks are the same as the reference solution's.
   misses, cheaply: the reference solution is the answer key.
 - Deep nesting (7) went with the two gemma solutions that are wrong; one
   measurement, not a rule.
+
+## Test set v3 (2026-12-27)
+
+The large document became a test of its own: `big_document.py` generates
+it (seed 1, 400 sections, 2.9 MB), `big_document_expected.json` holds the
+reference's 2,694 chunks as header path and the first 12 hex digits of
+the content's SHA-256. The test names the first chunk that differs, e.g.
+"chunk 0 of the large document: header_path 'Root > Section 0', expected
+'Section 0'", so a fix round gets something to act on. All saved
+solutions were scored again: whoever had 27 of v2 has 28; gemma4:26b,
+gemma4:12b, qwen3-coder and qwen2.5-coder fail it as well. The night runs
+used v2; their v3 score is the rescore.
 
 ## Test set v2 (2026-12-27)
 
@@ -161,6 +178,16 @@ slowly here (29.1 against 81.0 tokens a second), so 6 minutes against 4.
 Same family, same thinking: the dense model got the details right that
 the mixture of experts got wrong, in one run each.
 
+**mistral-5-nano** (`think: low`; test set v2; night run): 28 of 28
+(rescored) in round 1, and on the large document exactly the reference's
+chunks. The most thinking of all runs at `low`: 22,488 tokens out
+(about 95,000 characters of thinking, it weighed each unclear point of
+the specification, e.g. blank lines inside code blocks), so 9 minutes
+despite 42.5 tokens a second. Tidy code: a small `_Block` class with
+`__slots__`, the chunk's text kept as it grows instead of joined again
+for every block. The best builder of the earlier benchmark is also
+right here, and the slowest of the right ones but glimmer `xhigh`.
+
 **qwen3-coder:30b** (no thinking; test set v2; the first run of the
 night script): fast, 1 min 20 s for all three rounds at about 80 tokens
 a second, and wrong in the same way three times: 11 of 27. Even the
@@ -200,7 +227,8 @@ in the signature.
 
 ## So far
 
-- glimmer, qwen4, qwen3.8:27b and gemma4:31b solve it in round 1;
+- glimmer, qwen4, qwen3.8:27b, gemma4:31b and mistral-5-nano solve it
+  in round 1;
   gemma4:26b looked as good with v1 and is not (its dense sibling 31B
   is). Hidden tests are only as
   good as their cases: reading the code found what the tests missed.

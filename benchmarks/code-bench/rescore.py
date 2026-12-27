@@ -12,7 +12,9 @@ TESTS = HERE / "project/bench/chunker/test_chunker.py"
 for solution in sorted((HERE / "solutions").glob("*.py")):
     with tempfile.TemporaryDirectory() as tmp:
         shutil.copy(solution, Path(tmp) / "chunker.py")
-        shutil.copy(TESTS, Path(tmp) / TESTS.name)
+        for f in TESTS.parent.iterdir():  # the tests and their data (big_document*)
+            if f.is_file() and f.suffix in (".py", ".json"):
+                shutil.copy(f, Path(tmp) / f.name)
         out = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", TESTS.name],
                              cwd=tmp, capture_output=True, text=True).stdout.strip().splitlines()
         print(f"{solution.stem:50} {out[-1] if out else 'no output'}")
