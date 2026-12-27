@@ -57,6 +57,37 @@ Ryzen AI Max 385, 64 GB shared memory, Linux, Vulkan, Ollama 0.40.26,
 Night run (test set v2, results to come): qwen2.5-coder:32b, devstral-small-2:24b, qwen3.5:9b; qwen4 and
 muse-glimmer-1.5 with `think: low`.
 
+## Flow v2 (2026-12-27)
+
+Three changes to what a fix round is told, from the runs so far:
+
+1. **An unchanged module is named.** qwen2.5-coder:14b and qwen3-coder:30b
+   returned the same module in round 2, and round 3 then got the very
+   prompt that had failed. Now `run_tests` compares the code with the
+   round before; when it is the same, the failures start with "Your last
+   answer was the same module as before, unchanged: change the code where
+   the failures point." The report marks such rounds.
+2. **The code in its own fence.** `fix_code` had the code inside a
+   ```` ```python ```` block in the task, and VAF's markers for outside data
+   (`<external_data input="code">`) ended up inside that block, between
+   the fence and the code. Now `run_tests` returns the code already fenced
+   (`code_block`), so the markers stand around the block.
+3. **A crash at its place in the model's code.** gemma4:e4b got 27 lines
+   with the same `NameError`, each with the line of the test. Now an
+   exception is reported once per error and place, with the line of the
+   model's module where it was raised and how many tests it took down;
+   a module that does not import names its error and line (a
+   `SyntaxError`'s line was only in the traceback).
+
+Checked without a model (a stand-in agent): the reference passes round 1;
+qwen3-coder's module three times gives "unchanged" in rounds 2 and 3;
+gemma4:e4b's module gives one line "25 test(s) crashed with NameError …,
+raised at chunker.py line 53: …"; a module with a syntax error gives
+"SyntaxError: '[' was never closed (chunker.py line 2: return [)".
+
+The runs before this used flow v1; their round 1 is unaffected (the
+first prompt did not change), only the fix rounds can differ.
+
 ## Beyond the tests: length, structure, speed, a large document
 
 `python3 metrics.py solutions reference/chunker.py` (2026-12-27): code

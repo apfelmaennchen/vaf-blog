@@ -11,15 +11,14 @@ Your module for the specification below failed some tests. Fix it, and
 keep what already works. Answer with the complete module again, in one
 ```python block.
 
-**Failed tests** (name, the line of the test that failed, the error):
+**Failed tests** (name, the line of the test that failed, the error;
+for a crash the line of your module where it was raised):
 
 {{ failures }}
 
 **Your module:**
 
-```python
 {{ code }}
-```
 
 **The specification:**
 
