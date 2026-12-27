@@ -3,6 +3,7 @@ title: "All tests passed. The code was wrong."
 date: 2027-01-24
 tags: [benchmarks, coding, local models, flows]
 draft: true
+image: "time-to-28.svg"
 ---
 
 gemma4:26b wrote a Markdown chunker, and all 24 hidden tests passed in
@@ -59,6 +60,8 @@ Scored with the final test set (28 tests, more on that below):
 | qwen3.5:9b | default | 0 | 3: 5 → syntax error twice | 4:19 |
 | gemma4:e4b | on | 0 | 3: crashed every time | 3:40 |
 | devstral-small-2:24b | none | 0 | 3: endless loop every time | 7:51 |
+
+![Time to 28 of 28: muse-glimmer-1.5 low 1:28, medium 2:20, qwen4 high 5:12, gemma4:31b 5:58, qwen3.8:27b 6:37, mistral-5-nano low 9:15, inkling-2-mini medium 9:52, muse-glimmer-1.5 xhigh 11:39](time-to-28.svg)
 
 One run per model and setting, so read it as observations, not a
 ranking. Every run record is in the repo.
