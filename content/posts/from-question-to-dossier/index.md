@@ -34,13 +34,19 @@ You give it a **topic** (a question, plus what doesn't belong), a few
 5. **Rate.** One model call per page: does this help with the topic,
    and why? No tools, no thinking, a short JSON answer.
 6. **Review.** You get a table of all candidates with the model's
-   reason, the useful ones already ticked. You decide.
-7. **Keep.** The pages you ticked go into the knowledge base as
+   reason, and below it the list of pages to keep, pre-filled with the
+   ones the model rated useful. Delete what you don't want, then submit.
+7. **Keep.** The pages left in the list go into the knowledge base as
    Markdown, headings and all.
 
+![The review step of Collect sources: the last candidates with the model's reasons, the pre-filled list of pages to keep, and the Submit button](review-keep.png)
+
 Only step 5 uses a model, and it only ever sees one page and one
-question. That's a job a 12B model does well: gemma4:12b rated about 30
-pages in two and a half minutes.
+question. That's a job a 12B model does well. In the run for this post,
+six queries found 48 candidates; 18 failed to load (paywalls, blocked
+pages) and 3 were too short; gemma4:12b rated the other 27 in 2 minutes
+23 seconds and called 24 useful. The whole run took under 6 minutes,
+half of it me reading the table.
 
 ## Synthesize documents: from a folder to a dossier
 
@@ -95,13 +101,13 @@ flows works as well, if you'd rather keep it simple.
 **The topic is the rater's yardstick.** My first run had a short topic,
 and queries a model had suggested from its own training: "Llama 3 and
 Mistral", for a question about Qwen and Gemma. The rater was generous
-and I was lazy. I took the ticked list as it was, including a course, a
+and I was lazy. I took the pre-filled list as it was, including a course, a
 review of a paper on verbs and a product comparison. The dossier later
 set aside 16 sources as not used.
 
 The second run had a topic with clear exclusions ("not ChatGPT or Claude
 guides, nothing before 2025") and six short queries, one aspect each.
-The rater sees the topic with every page, so this time the ticks were
+The rater sees the topic with every page, so this time its picks were
 mostly right, and the official model docs from Google and Ollama made
 it in.
 
