@@ -28,4 +28,4 @@ where do Qwen, Gemma and Mistral differ?", gemma4:26b (`text_summarizer`).
 | Run | What happened | Record |
 |---|---|---|
 | before the fix (2026-12-27) | 24 documents, 61 model calls (36 parts, 24 overviews, the dossier), 3 min 40 s. 20 of the 36 part summaries said "holds nothing on the focus" (e.g. a Gemma function calling tutorial, Mistral's function calling docs): the question compares three models, each document is about one. The dossier set 13 sources aside; the check found one source neither cited nor named, and three cited and still listed as not used. | [de5560f3](runs/2026-12-27_synthesize_gemma4-26b_before-fix_de5560f3.md) |
-| after the fix | to come: the same question with the fixed summarizer tasks | |
+| after the fix, but with gemma4:12b (2026-12-27) | 6 min 36 s. 29 of 36 part summaries now have content (before: 16), 2 of the 7 others copy the new rule's wording word for word. But most overviews still open with "does not contain information on…" and the dossier again names 14 sources as not used, among them pages whose overview has content. | [d9506c7d](runs/2026-12-27_synthesize_gemma4-12b_after-fix_d9506c7d.md) |
