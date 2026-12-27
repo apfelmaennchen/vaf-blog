@@ -3,7 +3,7 @@ title: "All tests passed. The code was wrong."
 date: 2027-01-24
 tags: [benchmarks, coding, local models, flows]
 draft: true
-image: "time-to-28.svg"
+image: "time-to-28.png"
 ---
 
 gemma4:26b wrote a Markdown chunker, and all 24 hidden tests passed in
