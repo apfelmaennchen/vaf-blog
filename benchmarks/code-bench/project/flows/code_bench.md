@@ -3,30 +3,21 @@ name: Code bench
 description: A model writes a Python module for a specification, hidden tests check it, and the model gets the failures back for up to two more rounds.
 session_history: false
 inputs:
-  - name: task_file
+  - name: task
     type: text
-    label: Specification
-    description: The task as Markdown, a path in the project folder
-    default: bench/chunker/TASK.md
-  - name: test_file
-    type: text
-    label: Hidden tests
-    description: A Python file with test_ functions and plain asserts, a path in the project folder (the model never sees it); .py and .json files beside it are copied along
-    default: bench/chunker/test_chunker.py
-  - name: module
-    type: text
-    label: Module name
-    description: The name the tests import, e.g. chunker for "from chunker import ..."
+    label: Task
+    description: A folder in bench/ of the project with task.json, TASK.md and the hidden tests, e.g. chunker (bench/README.md says how to add one)
     default: chunker
 output: report
 steps:
-  # 1. Code, no model: the specification from the project folder
+  # 1. Code, no model: the task from bench/<task>/ (specification, tests,
+  #    module name)
   - id: spec
     type: script
-    script: load_spec
+    script: load_task
     execution_mode: python
     inputs:
-      task_file: "{{ inputs.task_file }}"
+      task: "{{ inputs.task }}"
 
   # 2. Round 1: the agent writes the module, code runs the hidden tests
   - id: write1
@@ -34,7 +25,7 @@ steps:
     agent_id: python_coder
     task_id: write_code
     inputs:
-      spec: "{{ steps.spec }}"
+      spec: "{{ steps.spec.spec }}"
   - id: test1
     type: script
     script: run_tests
@@ -42,8 +33,8 @@ steps:
     timeout: 120
     inputs:
       answer: "{{ steps.write1 }}"
-      test_file: "{{ inputs.test_file }}"
-      module: "{{ inputs.module }}"
+      test_file: "{{ steps.spec.test_file }}"
+      module: "{{ steps.spec.module }}"
       round_no: 1
       earlier: []
 
@@ -58,7 +49,7 @@ steps:
         agent_id: python_coder
         task_id: fix_code
         inputs:
-          spec: "{{ steps.spec }}"
+          spec: "{{ steps.spec.spec }}"
           code: "{{ steps.test1.code_block }}"
           failures: "{{ steps.test1.failures }}"
       - id: test2
@@ -68,8 +59,8 @@ steps:
         timeout: 120
         inputs:
           answer: "{{ steps.write2 }}"
-          test_file: "{{ inputs.test_file }}"
-          module: "{{ inputs.module }}"
+          test_file: "{{ steps.spec.test_file }}"
+          module: "{{ steps.spec.module }}"
           round_no: 2
           earlier: "{{ steps.test1.rounds }}"
           previous_code: "{{ steps.test1.code }}"
@@ -83,7 +74,7 @@ steps:
             agent_id: python_coder
             task_id: fix_code
             inputs:
-              spec: "{{ steps.spec }}"
+              spec: "{{ steps.spec.spec }}"
               code: "{{ steps.test2.code_block }}"
               failures: "{{ steps.test2.failures }}"
           - id: test3
@@ -93,8 +84,8 @@ steps:
             timeout: 120
             inputs:
               answer: "{{ steps.write3 }}"
-              test_file: "{{ inputs.test_file }}"
-              module: "{{ inputs.module }}"
+              test_file: "{{ steps.spec.test_file }}"
+              module: "{{ steps.spec.module }}"
               round_no: 3
               earlier: "{{ steps.test2.rounds }}"
               previous_code: "{{ steps.test2.code }}"
@@ -117,7 +108,7 @@ writes, code tests, the model fixes from the failures.
 
 | Step | Shows |
 |---|---|
-| `spec` | inline Python reads the specification from the project folder |
+| `spec` | inline Python reads the task from `bench/<task>/`: specification, test file, module name |
 | `write1`, `write2`, `write3` | the agent `python_coder` (no tools) writes or fixes the module |
 | `test1`, `test2`, `test3` | inline Python runs the hidden tests in a temporary folder, in a process of its own with a time limit |
 | `more_rounds`, `round3` | conditions: another round only while tests fail |
@@ -182,8 +173,22 @@ print(json.dumps(results))
 '''
 
 
-def load_spec(task_file):
-    return Path(task_file).read_text(encoding="utf-8")
+def load_task(task):
+    """bench/<task>/: task.json names the module the tests import (and may
+    name the test file), TASK.md is what the model gets. Without a "tests"
+    entry the test file is the one test_*.py of the folder."""
+    folder = Path("bench") / task
+    if not folder.is_dir():
+        known = sorted(p.name for p in Path("bench").iterdir()
+                       if (p / "task.json").is_file() and not p.name.startswith("_"))
+        raise ValueError(f"No task {task!r} in bench/; there are: {', '.join(known) or 'none'}")
+    meta = json.loads((folder / "task.json").read_text(encoding="utf-8"))
+    tests = sorted(folder.glob("test_*.py"))
+    test_file = folder / meta["tests"] if meta.get("tests") else (tests[0] if len(tests) == 1 else None)
+    if test_file is None or not test_file.is_file():
+        raise ValueError(f"bench/{task}/: name the test file in task.json ('tests'), found {len(tests)} test_*.py")
+    return {"spec": (folder / "TASK.md").read_text(encoding="utf-8"), "test_file": str(test_file),
+            "module": meta["module"]}
 
 
 def extract_code(answer):

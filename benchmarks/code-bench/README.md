@@ -9,29 +9,34 @@ to three rounds in all.
 
 - `project/`: copy into a VAF project (its contents next to the project's
   `agents/`, `tasks/`, `flows/`).
-  - `flows/code_bench.md`: the flow (spec → write → test → fix rounds → report).
+  - `flows/code_bench.md`: the flow (task → write → test → fix rounds →
+    report). Its one input `task` names a folder in `bench/`.
   - `agents/python_coder.md`: the agent, no tools; only `num_ctx: default`,
     so each model runs with its own default thinking unless a run says
     otherwise.
   - `tasks/write_code.md`, `tasks/fix_code.md`.
-  - `bench/chunker/TASK.md`: the task, a Markdown chunker (blocks,
-    headings and their path, packing whole blocks, splitting large tables
-    with the header repeated).
-  - `bench/chunker/test_chunker.py`: 28 hidden tests, plain asserts
-    (test set v3, 2026-12-27; v1 had 24, v2 27, see below).
-  - `bench/chunker/big_document.py`, `big_document_expected.json`: the
-    large document of the last test, generated with a fixed seed (2.9 MB,
-    not stored), and the reference's chunks as header path and content
-    hash. The flow copies `.py` and `.json` files beside the tests along.
-- `reference/chunker.py`: a reference solution, 28 of 28, only to check
-  the tests. A naive solution (split at blank lines, no path, no code
-  blocks or tables) passed 13 of the 27 of v2.
-- `solutions/`: the code of every run, taken from its record, so all can
-  be scored again when tests are added: `python3 rescore.py`.
+  - `bench/<task>/`: one folder per task (`bench/README.md` says how to
+    add one; `bench/_template/` is the start):
+    - `chunker/`: a Markdown chunker (blocks, headings and their path,
+      packing whole blocks, splitting large tables with the header
+      repeated); `TASK.md`, `task.json`, `test_chunker.py` with 28 hidden
+      tests (test set v3, 2026-12-27; v1 had 24, v2 27, see below), and
+      `big_document.py` with `big_document_expected.json` for the last
+      test: a 2.9 MB document generated with a fixed seed (not stored) and
+      the reference's chunks as header path and content hash.
+- `references/<task>.py`: a solution of my own per task, only to check
+  the tests (chunker: 28 of 28; a naive solution passed 13 of the 27 of
+  v2). Not in the project: the flow copies every `.py` of a task folder.
+- `runs/<task>/`, `solutions/<task>/`: each run's record and the code of
+  its answer, so all can be scored again when tests are added:
+  `python3 rescore.py <task>`; `python3 metrics.py <task>` for code
+  lines, branches and the large input.
+- `night.sh`: one flow run per model over night,
+  `PROJECT=<slug> TASK=<task> bash night.sh`.
 
-Run: `vaf flow run code_bench` (the defaults point at the chunker). The
-model: `model:` in `agents/python_coder.md`, the thinking level as
-`think:` there.
+Run: `vaf flow run code_bench -i task=chunker` (the default). The model:
+`model:` in `agents/python_coder.md`, the thinking level as `think:`
+there.
 
 ## Setup
 
@@ -42,23 +47,23 @@ Ryzen AI Max 385, 64 GB shared memory, Linux, Vulkan, Ollama 0.40.26,
 
 | Date | Model | Thinking | Round 1 (v1, 24) | Rescored (v3, 28) | Rounds needed | Time (agent) | Tokens out | Writing | Run record |
 |---|---|---|---|---|---|---|---|---|---|
-| 2026-12-26 | muse-glimmer-1.5 | default (`xhigh`) | 24 / 24 | **28 / 28** | 1 | 11 min 39 s | 19,817 | 28.5 tok/s | [145d13cd](runs/2026-12-26_muse-glimmer-1.5_xhigh_145d13cd.md) |
-| 2026-12-26 | qwen4 | default (`high`) | 24 / 24 | **28 / 28** | 1 | 5 min 12 s (18.5 s loading) | 11,857 | 40.7 tok/s | [a680bb8a](runs/2026-12-26_qwen4_high_a680bb8a.md) |
-| 2026-12-27 | muse-glimmer-1.5 | `medium` | 24 / 24 | **28 / 28** | 1 | 2 min 20 s (9.4 s loading) | 4,004 | 31.7 tok/s | [69030989](runs/2026-12-27_muse-glimmer-1.5_medium_69030989.md) |
-| 2026-12-27 | gemma4:26b | default (`true`; gemma4 knows only on/off) | 24 / 24 | **24 / 28** | 1 (with v1) | 4 min 06 s (14.3 s loading) | 18,657 | 81.0 tok/s | [69eee73c](runs/2026-12-27_gemma4-26b_default_69eee73c.md) |
-| 2026-12-27 | qwen3.8:27b | default (`medium`) | (ran with v2) | **28 / 28** | 1 | 6 min 37 s (15.5 s loading) | 11,831 | 31.4 tok/s | [7323b80e](runs/2026-12-27_qwen3.8-27b_default_7323b80e.md) |
-| 2026-12-27 | gemma4:12b | default (`true`) | (ran with v2) | 25 / 28 (round 3) | 3, not solved: **9 → 10 → 25** | 18 min 58 s for 3 rounds | 58,577 (13,153 + 17,786 + 27,638) | 51–54 tok/s | [7370f6eb](runs/2026-12-27_gemma4-12b_default_7370f6eb.md) |
-| 2026-12-27 | gemma4:31b | default (`true`) | (ran with v2) | **28 / 28** | 1 | 5 min 58 s (14.3 s loading) | 9,850 | 29.1 tok/s | [77d9d4d8](runs/2026-12-27_gemma4-31b_default_77d9d4d8.md) |
-| 2026-12-27 | mistral-5-nano | `low` | (ran with v2) | **28 / 28** | 1 | 9 min 15 s (23.5 s loading) | 22,488 | 42.5 tok/s | [55172426](runs/2026-12-27_mistral-5-nano_low_55172426.md) |
-| 2026-12-27 | gemma4:e4b | default (`true`) | (ran with v2) | 0 / 28 (round 3) | 3, not solved: 0 → 0 → 0 (the code crashes) | 3 min 40 s for 3 rounds | 21,536 (8,555 + 6,722 + 6,259) | 100–106 tok/s | [d452f452](runs/2026-12-27_gemma4-e4b_default_d452f452.md) |
-| 2026-12-27 | muse-glimmer-1.5 | `low` | (v3, flow v2) | **28 / 28** | 1 | **1 min 28 s** (11.8 s loading) | 2,536 | 35.0 tok/s | [bc34727d](runs/2026-12-27_muse-glimmer-1.5_low_bc34727d.md) |
-| 2026-12-27 | inkling-2-mini | `medium` | (v3, flow v2) | **28 / 28** | 1 | 9 min 52 s (12.8 s loading) | 22,909 | 39.8 tok/s | [348cfe0f](runs/2026-12-27_inkling-2-mini_medium_348cfe0f.md) |
-| 2026-12-27 | qwen4 | `low` | (v3, flow v2) | 0 / 28 (round 3; round 2 had 27) | 3: 13 → **27** → 0 (context full) | 14 min 45 s for 3 rounds | 41,641 (10,032 + 2,002 + 29,607) | 45–69 tok/s | [bb775a20](runs/2026-12-27_qwen4_low_bb775a20.md) |
-| 2026-12-27 | qwen3.5:9b | default | (v3, flow v2) | 0 / 28 (round 3, syntax error) | 3, not solved: 5 → 0 → 0 | 4 min 19 s for 3 rounds | 8,814 (2,641 + 2,843 + 3,330) | 36 tok/s | [9e0d8e31](runs/2026-12-27_qwen3.5-9b_default_9e0d8e31.md) |
-| 2026-12-27 | qwen2.5-coder:32b | `false` (no thinking) | (v3, flow v2) | 4 / 28 (round 3) | 3, not solved: 4 → 4 → 4 | 5 min 05 s for 3 rounds | about 1,000 a round | 11.2 tok/s | [cdb79fd9](runs/2026-12-27_qwen2.5-coder-32b_none_cdb79fd9.md) |
-| 2026-12-27 | devstral-small-2:24b | `false` (no thinking) | (v3, flow v2) | 0 / 28 (endless loop) | 3, not solved: 0 → 0 → 0 | 7 min 51 s for 3 rounds | 1,260 a round | 14 tok/s | [e87f26ab](runs/2026-12-27_devstral-small-2-24b_none_e87f26ab.md) |
-| 2026-12-27 | qwen3-coder:30b | `false` (no thinking) | (ran with v2) | 11 / 28 (round 3) | 3, not solved: 11 → 11 → 11 | 1 min 20 s for 3 rounds | about 1,700 a round | 76–81 tok/s | [d5bbe02b](runs/2026-12-27_qwen3-coder-30b_none_d5bbe02b.md) |
-| 2026-12-27 | qwen2.5-coder:14b | `false` (no thinking) | 7 / 24 | 6 / 28 (round 3) | 3, not solved: 7 → 7 → 6 | 2 min 27 s for 3 rounds | 1,060 a round | 24 tok/s | [cb349bb0](runs/2026-12-27_qwen2.5-coder-14b_none_cb349bb0.md) |
+| 2026-12-26 | muse-glimmer-1.5 | default (`xhigh`) | 24 / 24 | **28 / 28** | 1 | 11 min 39 s | 19,817 | 28.5 tok/s | [145d13cd](runs/chunker/2026-12-26_muse-glimmer-1.5_xhigh_145d13cd.md) |
+| 2026-12-26 | qwen4 | default (`high`) | 24 / 24 | **28 / 28** | 1 | 5 min 12 s (18.5 s loading) | 11,857 | 40.7 tok/s | [a680bb8a](runs/chunker/2026-12-26_qwen4_high_a680bb8a.md) |
+| 2026-12-27 | muse-glimmer-1.5 | `medium` | 24 / 24 | **28 / 28** | 1 | 2 min 20 s (9.4 s loading) | 4,004 | 31.7 tok/s | [69030989](runs/chunker/2026-12-27_muse-glimmer-1.5_medium_69030989.md) |
+| 2026-12-27 | gemma4:26b | default (`true`; gemma4 knows only on/off) | 24 / 24 | **24 / 28** | 1 (with v1) | 4 min 06 s (14.3 s loading) | 18,657 | 81.0 tok/s | [69eee73c](runs/chunker/2026-12-27_gemma4-26b_default_69eee73c.md) |
+| 2026-12-27 | qwen3.8:27b | default (`medium`) | (ran with v2) | **28 / 28** | 1 | 6 min 37 s (15.5 s loading) | 11,831 | 31.4 tok/s | [7323b80e](runs/chunker/2026-12-27_qwen3.8-27b_default_7323b80e.md) |
+| 2026-12-27 | gemma4:12b | default (`true`) | (ran with v2) | 25 / 28 (round 3) | 3, not solved: **9 → 10 → 25** | 18 min 58 s for 3 rounds | 58,577 (13,153 + 17,786 + 27,638) | 51–54 tok/s | [7370f6eb](runs/chunker/2026-12-27_gemma4-12b_default_7370f6eb.md) |
+| 2026-12-27 | gemma4:31b | default (`true`) | (ran with v2) | **28 / 28** | 1 | 5 min 58 s (14.3 s loading) | 9,850 | 29.1 tok/s | [77d9d4d8](runs/chunker/2026-12-27_gemma4-31b_default_77d9d4d8.md) |
+| 2026-12-27 | mistral-5-nano | `low` | (ran with v2) | **28 / 28** | 1 | 9 min 15 s (23.5 s loading) | 22,488 | 42.5 tok/s | [55172426](runs/chunker/2026-12-27_mistral-5-nano_low_55172426.md) |
+| 2026-12-27 | gemma4:e4b | default (`true`) | (ran with v2) | 0 / 28 (round 3) | 3, not solved: 0 → 0 → 0 (the code crashes) | 3 min 40 s for 3 rounds | 21,536 (8,555 + 6,722 + 6,259) | 100–106 tok/s | [d452f452](runs/chunker/2026-12-27_gemma4-e4b_default_d452f452.md) |
+| 2026-12-27 | muse-glimmer-1.5 | `low` | (v3, flow v2) | **28 / 28** | 1 | **1 min 28 s** (11.8 s loading) | 2,536 | 35.0 tok/s | [bc34727d](runs/chunker/2026-12-27_muse-glimmer-1.5_low_bc34727d.md) |
+| 2026-12-27 | inkling-2-mini | `medium` | (v3, flow v2) | **28 / 28** | 1 | 9 min 52 s (12.8 s loading) | 22,909 | 39.8 tok/s | [348cfe0f](runs/chunker/2026-12-27_inkling-2-mini_medium_348cfe0f.md) |
+| 2026-12-27 | qwen4 | `low` | (v3, flow v2) | 0 / 28 (round 3; round 2 had 27) | 3: 13 → **27** → 0 (context full) | 14 min 45 s for 3 rounds | 41,641 (10,032 + 2,002 + 29,607) | 45–69 tok/s | [bb775a20](runs/chunker/2026-12-27_qwen4_low_bb775a20.md) |
+| 2026-12-27 | qwen3.5:9b | default | (v3, flow v2) | 0 / 28 (round 3, syntax error) | 3, not solved: 5 → 0 → 0 | 4 min 19 s for 3 rounds | 8,814 (2,641 + 2,843 + 3,330) | 36 tok/s | [9e0d8e31](runs/chunker/2026-12-27_qwen3.5-9b_default_9e0d8e31.md) |
+| 2026-12-27 | qwen2.5-coder:32b | `false` (no thinking) | (v3, flow v2) | 4 / 28 (round 3) | 3, not solved: 4 → 4 → 4 | 5 min 05 s for 3 rounds | about 1,000 a round | 11.2 tok/s | [cdb79fd9](runs/chunker/2026-12-27_qwen2.5-coder-32b_none_cdb79fd9.md) |
+| 2026-12-27 | devstral-small-2:24b | `false` (no thinking) | (v3, flow v2) | 0 / 28 (endless loop) | 3, not solved: 0 → 0 → 0 | 7 min 51 s for 3 rounds | 1,260 a round | 14 tok/s | [e87f26ab](runs/chunker/2026-12-27_devstral-small-2-24b_none_e87f26ab.md) |
+| 2026-12-27 | qwen3-coder:30b | `false` (no thinking) | (ran with v2) | 11 / 28 (round 3) | 3, not solved: 11 → 11 → 11 | 1 min 20 s for 3 rounds | about 1,700 a round | 76–81 tok/s | [d5bbe02b](runs/chunker/2026-12-27_qwen3-coder-30b_none_d5bbe02b.md) |
+| 2026-12-27 | qwen2.5-coder:14b | `false` (no thinking) | 7 / 24 | 6 / 28 (round 3) | 3, not solved: 7 → 7 → 6 | 2 min 27 s for 3 rounds | 1,060 a round | 24 tok/s | [cb349bb0](runs/chunker/2026-12-27_qwen2.5-coder-14b_none_cb349bb0.md) |
 
 The second night (test set v3 and flow v2, so the fix rounds got the new
 messages): muse-glimmer-1.5 and qwen4 with `think: low`, inkling-2-mini
@@ -118,7 +123,7 @@ v2; their round 1 is the same.
 
 ## Beyond the tests: length, structure, speed, a large document
 
-`python3 metrics.py solutions reference/chunker.py` (2026-12-27): code
+`python3 metrics.py chunker` (2026-12-27): code
 lines (no comments, docstrings or blank lines), functions, branches
 (`if`, loops, `and`/`or`, comprehensions), deepest nesting, the time for
 a generated Markdown document of 2.9 MB (400 sections with paragraphs,
@@ -319,7 +324,7 @@ second). Round 3, the same prompt again, gave a shorter module: 6 of 24.
 The code reads only `# ` as a heading (so `## B` is a paragraph) and lets
 a heading swallow the lines after it. Seventeen failures at once, each a
 test name and an assert line, were more than it could act on. Only the
-round 3 code is complete in the record (`solutions/…_round3.py`, 6 of 27
+round 3 code is complete in the record (`solutions/chunker/…_round3.py`, 6 of 27
 with v2).
 
 Two things the run shows about the flow (qwen3-coder:30b did the same;
@@ -361,9 +366,9 @@ in the signature.
 
 1. Run the flow, then `vaf flow record <run id>` (or *Run record* in the
    run view).
-2. Save the record as `runs/<date>_<model>_<thinking>_<run id prefix>.md`.
-3. Save the code of the answer (the `## Result` block of the record) as
-   `solutions/<same name>.py` and run `python3 rescore.py`.
+2. Save the record as `runs/<task>/<date>_<model>_<thinking>_<run id prefix>.md`.
+3. Save the code of the answer (the code block at the end of the record)
+   as `solutions/<task>/<same name>.py` and run `python3 rescore.py <task>`.
 4. Add a row to the table and a note; check the record for anything
    private (paths, names) before committing. When tests are added, rescore
    all solutions and add a column.

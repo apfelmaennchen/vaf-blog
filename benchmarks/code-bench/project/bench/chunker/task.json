@@ -1,0 +1,5 @@
+{
+  "module": "chunker",
+  "function": "chunk_markdown",
+  "title": "A Markdown chunker for a search index"
+}

@@ -7,4 +7,4 @@ GitHub.
 
 | Folder | What it measures |
 |---|---|
-| [code-bench](code-bench/) | A model writes a Python module for a precise specification; hidden tests check it; the failures go back for up to two more rounds |
+| [code-bench](code-bench/) | A model writes a Python module for a precise specification; hidden tests check it; the failures go back for up to two more rounds. One folder per task (so far: a Markdown chunker) |
