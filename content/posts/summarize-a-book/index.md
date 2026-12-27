@@ -261,6 +261,8 @@ Files* shows it (e.g. `books/pg84-images-3.epub`), and a focus.
 Then ask a chat agent for the same summary, and look at its tool calls.
 How much of the book did it actually read?
 
+Every run and chat behind this post, with what was read and when: [the run records and sessions](https://github.com/apfelmaennchen/vaf-blog/tree/main/benchmarks/summarize-a-book).
+
 New to VAF? [Getting started](https://github.com/apfelmaennchen/VisualAgentForge/blob/main/docs/getting-started.md) shows how to install it and set up a first project.
 
 Next post, in a week: from a question to a dossier, where this flow

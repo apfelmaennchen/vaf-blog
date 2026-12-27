@@ -25,6 +25,11 @@ Later: Teaching a local model to draw a giraffe (draft).
   for installing VAF and the first project, in one line near its end ("New to VAF? Getting started shows how to
   install it and set up a first project."; no time, it is not measured); the posts themselves only name the steps of their own example.
 
+- **Evidence in the repo.** Every post's runs go into `benchmarks/<post or benchmark>/`: run
+  records (`vaf flow record`), chat sessions (*Dashboard › Sessions*, ⬇), reports, with a README
+  that maps them to what the post says; the post links that folder near its end. Checked for private
+  data (paths, names, addresses) before committing.
+
 ## Benchmarks (each with how to run it yourself)
 0. **Code bench** (drafted: `content/posts/code-bench/`, "All tests passed. The code was wrong."): a
    model writes a Python module from a specification, hidden tests check it, failures go back for up
