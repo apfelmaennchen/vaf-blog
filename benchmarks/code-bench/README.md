@@ -5,6 +5,27 @@ model writes a Python module from a specification, code runs hidden tests,
 and while tests fail the model gets its code and the failures back, for up
 to three rounds in all.
 
+## The evidence behind the post
+
+For [All tests passed. The code was wrong.](https://visualagentforge.dev/posts/code-bench/):
+every run's record in `runs/chunker/` (`vaf flow record`: each round's
+prompt, thinking, answer, test result, time and tokens), the code of its
+answer in `solutions/chunker/`, and the scripts that scored them again.
+
+| What the post says | Where to check |
+|---|---|
+| gemma4:26b passed all 24 tests of v1 with three bugs | [its record](runs/chunker/2026-12-27_gemma4-26b_default_69eee73c.md), [its code](solutions/chunker/2026-12-27_gemma4-26b_default_69eee73c.py) (`line.count('#')`, the path by list length); *Test set v2* below |
+| gemma4:31b got the three right | [its record](runs/chunker/2026-12-27_gemma4-31b_default_77d9d4d8.md) |
+| the 2.9 MB document: 506 wrong paths, 7,122 chunks, a crash | `python3 metrics.py chunker`; *Beyond the tests* below; `project/bench/chunker/big_document*.{py,json}` |
+| gemma4:12b went 9 → 10 → 25 | [its record](runs/chunker/2026-12-27_gemma4-12b_default_7370f6eb.md) (the failures of each round in the prompts of `write2`, `write3`) |
+| the coders sent back the same module | qwen2.5-coder:14b [record](runs/chunker/2026-12-27_qwen2.5-coder-14b_none_cb349bb0.md), qwen3-coder:30b [record](runs/chunker/2026-12-27_qwen3-coder-30b_none_d5bbe02b.md) (round 3's prompt identical to round 2's, read from the cache), devstral [record](runs/chunker/2026-12-27_devstral-small-2-24b_none_e87f26ab.md) (told "unchanged" and unchanged again) |
+| glimmer at `xhigh`, `medium`, `low` | [xhigh](runs/chunker/2026-12-26_muse-glimmer-1.5_xhigh_145d13cd.md), [medium](runs/chunker/2026-12-27_muse-glimmer-1.5_medium_69030989.md), [low](runs/chunker/2026-12-27_muse-glimmer-1.5_low_bc34727d.md) |
+| qwen4 `low` lost its 27 of 28 | [its record](runs/chunker/2026-12-27_qwen4_low_bb775a20.md) (round 3: 29,607 tokens out, the "No answer" note tested as code) |
+| the four fixes to the flow | *Flow v2*, *Flow v3* below; the flow in `project/flows/code_bench.md` |
+| all scores with the final 28 tests | `python3 rescore.py chunker` |
+
+No chat sessions here: every run went through the flow.
+
 ## What is run
 
 - `project/`: copy into a VAF project (its contents next to the project's

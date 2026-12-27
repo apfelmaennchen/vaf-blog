@@ -64,7 +64,7 @@ Scored with the final test set (28 tests, more on that below):
 ![Time to 28 of 28: muse-glimmer-1.5 low 1:28, medium 2:20, qwen4 high 5:12, gemma4:31b 5:58, qwen3.8:27b 6:37, mistral-5-nano low 9:15, inkling-2-mini medium 9:52, muse-glimmer-1.5 xhigh 11:39](time-to-28.svg)
 
 One run per model and setting, so read it as observations, not a
-ranking. Every run record is in the repo.
+ranking. Every run record is in the repo, linked below.
 
 ## What I learned
 
@@ -187,5 +187,7 @@ Open an issue in the
 [blog repo](https://github.com/apfelmaennchen/vaf-blog), or find me in
 the Reddit threads where I post these. Which model would you want to see
 in the next round?
+
+Every run behind this post, its code and how each claim maps to it: [the run records and solutions](https://github.com/apfelmaennchen/vaf-blog/tree/main/benchmarks/code-bench).
 
 New to VAF? [Getting started](https://github.com/apfelmaennchen/VisualAgentForge/blob/main/docs/getting-started.md) shows how to install it and set up a first project.
