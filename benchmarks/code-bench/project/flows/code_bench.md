@@ -73,6 +73,7 @@ steps:
           round_no: 2
           earlier: "{{ steps.test1.rounds }}"
           previous_code: "{{ steps.test1.code }}"
+          best: "{{ steps.test1.best }}"
       - id: round3
         type: condition
         condition: "not steps.test2.all_passed"
@@ -97,6 +98,7 @@ steps:
               round_no: 3
               earlier: "{{ steps.test2.rounds }}"
               previous_code: "{{ steps.test2.code }}"
+              best: "{{ steps.test2.best }}"
 
   # 4. Code: the rounds and the last code as a report
   - id: report
@@ -119,14 +121,16 @@ writes, code tests, the model fixes from the failures.
 | `write1`, `write2`, `write3` | the agent `python_coder` (no tools) writes or fixes the module |
 | `test1`, `test2`, `test3` | inline Python runs the hidden tests in a temporary folder, in a process of its own with a time limit |
 | `more_rounds`, `round3` | conditions: another round only while tests fail |
-| `report` | inline Python: tests passed per round (and whether a round returned the same module), the last failures, the last code |
+| `report` | inline Python: tests passed per round (a note for a round with no code or the same module), the best round's failures and code |
 
 What a fix round is told (since 2026-12-27, from the first runs): an
 assertion that failed as the test's name and line; a crash once, with
 the line of the model's own module where it was raised and how many tests
 it took down; a module that does not import with its error and line; and
-when the answer was the same module as before, that it was unchanged. The
-code comes in its own fence, inside VAF's markers for outside data.
+when the answer was the same module as before, that it was unchanged;
+when it held no code (a full context), that, with its last module back.
+The code comes in its own fence, inside VAF's markers for outside data.
+The report keeps the best round, not only the last.
 
 The model never sees the test file, only the failures' names, the line
 that failed and the error. The tests are plain `assert`s in `test_`
@@ -183,13 +187,15 @@ def load_spec(task_file):
 
 
 def extract_code(answer):
-    """The first python block of the answer, or the whole answer. Line by
-    line: the block ends at a line that is only the fence, since the code
-    itself may hold three backticks in a string (a Markdown parser does)."""
+    """The first python block of the answer; None when it holds none (an
+    answer cut off by a full context once came back as VAF's note "No
+    answer: …", which was then run as the module). Line by line: the block
+    ends at a line that is only the fence, since the code itself may hold
+    three backticks in a string (a Markdown parser does)."""
     lines = str(answer).splitlines()
     start = next((i for i, l in enumerate(lines) if l.strip() in (FENCE, FENCE + "python", FENCE + "py")), None)
     if start is None:
-        return str(answer).strip() + NL
+        return None
     end = next((i for i in range(start + 1, len(lines)) if lines[i].strip() == FENCE), len(lines))
     return NL.join(lines[start + 1:end]).strip() + NL
 
@@ -226,9 +232,22 @@ def format_failures(results):
     return NL.join(lines)
 
 
-def run_tests(answer, test_file, module, round_no, earlier, previous_code=""):
-    code = extract_code(answer)
+def run_tests(answer, test_file, module, round_no, earlier, previous_code="", best=None):
     tests = Path(test_file)
+    code = extract_code(answer)
+    total_tests = len(re.findall(r"^def test_", tests.read_text(encoding="utf-8"), re.M))
+    if code is None:
+        # No code to test: the next round gets its last module back, and why
+        start = " ".join(str(answer).split())[:160]
+        code = str(previous_code)
+        failures = ("Your last answer held no Python code block (it began: " + repr(start) + "). If your "
+                    "thinking ran out of room, think less and answer with the complete module.")
+        rounds = [*earlier, {"round": round_no, "passed": 0, "total": total_tests, "unchanged": False,
+                             "no_code": True}]
+        return {"round": round_no, "passed": 0, "total": total_tests, "all_passed": False, "unchanged": False,
+                "no_code": True, "failures": failures, "code": code,
+                "code_block": fenced(code) if code.strip() else "(none yet: write it from the specification)",
+                "rounds": rounds, "best": best}
     with tempfile.TemporaryDirectory() as tmp:
         Path(tmp, module + ".py").write_text(code, encoding="utf-8")
         # The tests and the files beside them they read (e.g. big_document.py
@@ -249,7 +268,7 @@ def run_tests(answer, test_file, module, round_no, earlier, previous_code=""):
             results, problem = None, "the tests did not finish within 60 s (an endless loop?)"
     if results is None:
         # The module did not import, or the run hung: every test counts as failed
-        total = len(re.findall(r"^def test_", tests.read_text(encoding="utf-8"), re.M))
+        total = total_tests
         failures = f"- all tests: the module could not be tested: {problem}"
         passed = 0
     else:
@@ -264,23 +283,36 @@ def run_tests(answer, test_file, module, round_no, earlier, previous_code=""):
         failures = ("Your last answer was the same module as before, unchanged: change the code where the "
                     "failures point." + NL + NL + failures)
     rounds = [*earlier, {"round": round_no, "passed": passed, "total": total, "unchanged": unchanged}]
-    # The code for the next prompt, already in its fence, so that VAF's markers
-    # for outside data stand around the block and not inside the code
-    code_block = FENCE + "python" + NL + code.rstrip() + NL + FENCE
+    # The best round so far (the earliest of equals): a later round can be
+    # worse, and qwen4 lost its 27 of 28 that way
+    if not best or passed > best["passed"]:
+        best = {"round": round_no, "passed": passed, "total": total, "failures": failures, "code": code}
     return {"round": round_no, "passed": passed, "total": total, "all_passed": passed == total,
-            "unchanged": unchanged, "failures": failures, "code": code, "code_block": code_block,
-            "rounds": rounds}
+            "unchanged": unchanged, "failures": failures, "code": code, "code_block": fenced(code),
+            "rounds": rounds, "best": best}
+
+
+def fenced(code):
+    """The code for the next prompt, already in its fence, so that VAF's
+    markers for outside data stand around the block and not inside the code."""
+    return FENCE + "python" + NL + str(code).rstrip() + NL + FENCE
 
 
 def report(first, last):
     final = last or first
-    rows = NL.join(f"| {r['round']} | {r['passed']} of {r['total']} | {'yes' if r.get('unchanged') else ''} |"
-                   for r in final["rounds"])
-    out = ["# Code bench", "", "| Round | Tests passed | Same module as before |", "|---|---|---|", rows, ""]
-    if final["all_passed"]:
-        out.append(f"All tests passed in round {final['round']}.")
+    best = final.get("best") or final
+
+    def note(r):
+        return "no code" if r.get("no_code") else ("same module as before" if r.get("unchanged") else "")
+
+    rows = NL.join(f"| {r['round']} | {r['passed']} of {r['total']} | {note(r)} |" for r in final["rounds"])
+    out = ["# Code bench", "", "| Round | Tests passed | Note |", "|---|---|---|", rows, ""]
+    if best["passed"] == best["total"]:
+        out.append(f"All tests passed in round {best['round']}.")
     else:
-        out += [f"Still failing after round {final['round']}:", "", final["failures"]]
-    out += ["", "## The last code", "", FENCE + "python", final["code"].rstrip(), FENCE]
+        out += [f"Best: round {best['round']}, {best['passed']} of {best['total']}. Still failing there:", "",
+                best["failures"]]
+    out += ["", f"## The code of round {best['round']} (the best)", "", FENCE + "python",
+            best["code"].rstrip(), FENCE]
     return NL.join(out)
 ```

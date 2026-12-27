@@ -95,17 +95,26 @@ raised at chunker.py line 53: …"; a module with a syntax error gives
 The runs before this used flow v1; their round 1 is unaffected (the
 first prompt did not change), only the fix rounds can differ.
 
-## A fourth gap in the flow (not changed yet)
+## Flow v3 (2026-12-27): no code, and the best round
 
 qwen4 `low` had 27 of 28 in round 2 and nothing in round 3: the context
 filled up with thinking, and VAF's "No answer: the context was full"
-note was tested as if it were the module. Two changes would keep such a
-run from throwing away its best code:
+note was tested as if it were the module. The round 2 code was lost.
+Since flow v3:
 
-- an answer without a code block is reported as that ("your answer held
-  no code") instead of being run as Python;
-- the report gives the **best** round's code and score, not only the
-  last round's, and the run's result is that best round.
+- **An answer without a code block is not run.** The round counts as 0,
+  the report notes "no code", and the next round is told so ("Your last
+  answer held no Python code block (it began: …). If your thinking ran
+  out of room, think less and answer with the complete module.") and
+  gets its last module back.
+- **The best round is kept.** Each test step carries the best round so
+  far (the earliest of equals); the report shows its score, its
+  failures and its code, and the table notes every round.
+
+Checked without a model: 11 → 24 → no code gives "Best: round 2, 24 of
+28" with round 2's code; no code first, then the reference, gives 28 of
+28 in round 2 with the note in its prompt. Runs before used flow v1 or
+v2; their round 1 is the same.
 
 ## Beyond the tests: length, structure, speed, a large document
 
