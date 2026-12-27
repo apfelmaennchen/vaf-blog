@@ -83,7 +83,7 @@ and whether its chunks are the same as the reference solution's.
   (150) and gemma4:26b (152) are close, and only one is right.
 - **The large document is a second test**: every solution with 27 of 27
   gives exactly the reference's 2,694 chunks. gemma4:26b, at 24 of 27,
-  gives the same number of chunks with different header paths; gemma4:12b
+  gives the same chunks, but 506 of the 2,694 under a wrong header path; gemma4:12b
   (25 of 27) packs badly on real text (7,122 chunks); qwen2.5-coder:14b
   crashes on it. A realistic input finds what a list of small cases
   misses, cheaply: the reference solution is the answer key.
