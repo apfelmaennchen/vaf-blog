@@ -50,10 +50,11 @@ Ryzen AI Max 385, 64 GB shared memory, Linux, Vulkan, Ollama 0.40.26,
 | 2026-12-27 | gemma4:12b | default (`true`) | (ran with v2) | 25 / 28 (round 3) | 3, not solved: **9 → 10 → 25** | 18 min 58 s for 3 rounds | 58,577 (13,153 + 17,786 + 27,638) | 51–54 tok/s | [7370f6eb](runs/2026-12-27_gemma4-12b_default_7370f6eb.md) |
 | 2026-12-27 | gemma4:31b | default (`true`) | (ran with v2) | **28 / 28** | 1 | 5 min 58 s (14.3 s loading) | 9,850 | 29.1 tok/s | [77d9d4d8](runs/2026-12-27_gemma4-31b_default_77d9d4d8.md) |
 | 2026-12-27 | mistral-5-nano | `low` | (ran with v2) | **28 / 28** | 1 | 9 min 15 s (23.5 s loading) | 22,488 | 42.5 tok/s | [55172426](runs/2026-12-27_mistral-5-nano_low_55172426.md) |
+| 2026-12-27 | gemma4:e4b | default (`true`) | (ran with v2) | 0 / 28 (round 3) | 3, not solved: 0 → 0 → 0 (the code crashes) | 3 min 40 s for 3 rounds | 21,536 (8,555 + 6,722 + 6,259) | 100–106 tok/s | [d452f452](runs/2026-12-27_gemma4-e4b_default_d452f452.md) |
 | 2026-12-27 | qwen3-coder:30b | `false` (no thinking) | (ran with v2) | 11 / 28 (round 3) | 3, not solved: 11 → 11 → 11 | 1 min 20 s for 3 rounds | about 1,700 a round | 76–81 tok/s | [d5bbe02b](runs/2026-12-27_qwen3-coder-30b_none_d5bbe02b.md) |
 | 2026-12-27 | qwen2.5-coder:14b | `false` (no thinking) | 7 / 24 | 6 / 28 (round 3) | 3, not solved: 7 → 7 → 6 | 2 min 27 s for 3 rounds | 1,060 a round | 24 tok/s | [cb349bb0](runs/2026-12-27_qwen2.5-coder-14b_none_cb349bb0.md) |
 
-Night run (test set v2, results to come): gemma4:e4b, qwen2.5-coder:32b, devstral-small-2:24b, qwen3.5:9b; qwen4 and
+Night run (test set v2, results to come): qwen2.5-coder:32b, devstral-small-2:24b, qwen3.5:9b; qwen4 and
 muse-glimmer-1.5 with `think: low`.
 
 ## Beyond the tests: length, structure, speed, a large document
@@ -188,6 +189,21 @@ despite 42.5 tokens a second. Tidy code: a small `_Block` class with
 for every block. The best builder of the earlier benchmark is also
 right here, and the slowest of the right ones but glimmer `xhigh`.
 
+**gemma4:e4b** (default thinking, `true`; test set v2; night run): 0 of
+27 in every round, because the module never ran through: round 1 crashed
+on every input (`IndexError`, `TypeError: sequence item 0: expected str
+instance, list found`), rounds 2 and 3 with a closure bug (`NameError:
+cannot access free variable 'line'`). The fastest writer of all (about
+100 tokens a second), so three rounds in under 4 minutes. A thinking
+model that got worse feedback than it needed: 27 lines with the same
+error and the line of each *test*, never the line in *its* module where
+it crashed.
+
+That points at a change to the flow (not made yet, the runs stay
+comparable): when tests fail with an exception, name the line of the
+model's module where it was raised, once, instead of 27 test lines with
+the same error.
+
 **qwen3-coder:30b** (no thinking; test set v2; the first run of the
 night script): fast, 1 min 20 s for all three rounds at about 80 tokens
 a second, and wrong in the same way three times: 11 of 27. Even the
@@ -210,7 +226,8 @@ test name and an assert line, were more than it could act on. Only the
 round 3 code is complete in the record (`solutions/…_round3.py`, 6 of 27
 with v2).
 
-Two things the run shows about the flow (qwen3-coder:30b did the same):
+Two things the run shows about the flow (qwen3-coder:30b did the same;
+gemma4:e4b adds a third, see its note):
 when the fixed code equals the code before, another round with the same
 prompt is wasted (a check could
 say "unchanged" or stop); and in `fix_code` the code sits inside a
