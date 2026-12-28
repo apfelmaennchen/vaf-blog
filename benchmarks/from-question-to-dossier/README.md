@@ -31,3 +31,12 @@ where do Qwen, Gemma and Mistral differ?", gemma4:26b (`text_summarizer`).
 | after the fix, but with gemma4:12b (2026-12-27) | 6 min 36 s. 10 of 36 part summaries with content (before: 7; an earlier count here said 29, it counted any answer longer than a line), 2 parts copy the new rule's wording word for word. But most overviews still open with "does not contain information on…" and the dossier again names 14 sources as not used, among them pages whose overview has content. | [d9506c7d](runs/2026-12-27_synthesize_gemma4-12b_after-fix_d9506c7d.md) |
 | fixed line, overview starts with content, gemma4:26b (2026-12-28) | 3 min 33 s. Parts without content now say exactly "Nothing on the focus." (no copied rule), 11 of 36 with content; only 6 of 24 overviews open with what is missing. The dossier still names 12 sources as not used, 2 cited and named as not used. The parts are strict about "prompts for local models": Mistral's function calling docs and the Ollama posts on structured output count as nothing. | [286a91da](runs/2026-12-28_synthesize_gemma4-26b_fixed-line_286a91da.md) |
 | broader question, gemma4:26b (2026-12-29): "How should tool calling and structured output be prompted for local models such as Qwen, Gemma and Mistral?" | 3 min 55 s. 17 of 36 parts with content, 8 sources not used, sections on Qwen, Gemma and Mistral with their formats: the comparing question was the main cause. Two headings came out in Spanish ("Contradicciones", "Fuentes no utilizadas"; the 12b run had French ones): fixed in the dossier task the same day. | [f99e2ac6](runs/2026-12-29_synthesize_gemma4-26b_broader-question_f99e2ac6.md) |
+
+## The same question in the chat (2026-12-29)
+
+`vaf_default` with gemma4:26b, 32k, same folder, the broader question:
+two `knowledge_search` calls, two context windows, one failed
+`analyze_pdf_file` on a `.md`, 48 s, 4 sources cited. Right on native
+formats and Qwen's XML tags; Gemma's row a definition, Mistral a 2023
+fine-tune with the official docs unopened, nothing on structured output.
+[Session](sessions/2026-12-29_chat_same-question_gemma4-26b.json).

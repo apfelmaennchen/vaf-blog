@@ -68,8 +68,8 @@ question** and works through them:
    actually a source? Is every source either cited or set aside with a
    reason?
 
-My run: 20 documents, 74 model calls with gemma4:26b, about four and a
-half minutes.
+My run: 24 documents, 61 model calls with gemma4:26b, just under four
+minutes.
 
 Why gemma4:26b here and gemma4:12b for the rating? Rating one page
 against one question is a small job, and the 12B does it fine. Writing
@@ -96,6 +96,32 @@ flows works as well, if you'd rather keep it simple.
 - **A paper trail.** Every page, every rating, every step is in the run
   record. If a source is in the dossier, you can see why.
 
+## The same question in the chat
+
+To be fair to the agent, I asked VAF's default chat agent, same model,
+same folder, same question. It searched the knowledge base twice, opened
+two passages and answered in **48 seconds**. The flow took four minutes.
+
+The chat got the main point right: use each model's native tool calling
+format, a forced one degrades over time. It had Qwen's XML tags in the
+system prompt. Then it got thin. Gemma's row in its table was the
+definition of function calling, not a way to prompt it. For Mistral it
+recommended a fine-tune from 2023; the official Mistral docs were in its
+search hits, unopened. Structured output, half the question, wasn't in
+the answer at all. And it began with "Based on the documents in the
+`local-prompts` folder", after reading a few hundred characters of each
+of ten hits.
+
+The dossier had, per model, the actual formats (Qwen's `<tool_call>`,
+FunctionGemma's `developer` role and `<start_function_call>`, the
+Mistral fine-tune's `<multiplefunctions>`), a section on structured
+output in Ollama (`format`, temperature 0, flat schemas for small
+models), and a list of the sources it left out, with reasons.
+
+Same lesson as with the book: the chat finds the headline and fills the
+rest with what sounds right. For "what's the gist?", 48 seconds is a
+good deal. For something you'll act on, read everything.
+
 ## What I learned on the way
 
 **The topic is the rater's yardstick.** My first run had a short topic,
@@ -110,6 +136,15 @@ guides, nothing before 2025") and six short queries, one aspect each.
 The rater sees the topic with every page, so this time its picks were
 mostly right, and the official model docs from Google and Ollama made
 it in.
+
+**The question is the summarizer's yardstick too.** My first focus was
+"What rules for tool calling prompts hold for local models, and where do
+Qwen, Gemma and Mistral differ?" A comparison. Each page is about one
+model, so most parts came back with "nothing on the focus": 29 of 36.
+"How should tool calling and structured output be prompted for local
+models such as Qwen, Gemma and Mistral?" got content from twice as many
+parts. The dossier does the comparing; the summaries only need to
+collect.
 
 **Short queries find more.** "agentic workflows ReAct loop prompt rules
 Qwen4 Gemma4 technical report" finds whatever happens to contain all
@@ -142,6 +177,8 @@ short queries, one aspect each. Go through the review table before you
 click on: that's the step that decides how good the dossier gets. Then
 run *Synthesize documents* on the same folder with your focus question,
 and read the check at the end.
+
+Every run behind this post, the chat included: [the run records and the session](https://github.com/apfelmaennchen/vaf-blog/tree/main/benchmarks/from-question-to-dossier).
 
 New to VAF? [Getting started](https://github.com/apfelmaennchen/VisualAgentForge/blob/main/docs/getting-started.md) shows how to install it and set up a first project.
 
