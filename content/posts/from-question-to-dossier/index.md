@@ -78,6 +78,15 @@ papers, gemma4:26b cited every paper where the 12B dropped one, and was
 faster too: it's a mixture of experts with 4B active. One model for both
 flows works as well, if you'd rather keep it simple.
 
+For contrast I let qwen4 summarize and write too, with the example's
+settings. It took 16 and a half minutes, four times as long. It found
+something on the question in 35 of 36 parts, where gemma4:26b found 17,
+cited every source, and sorted the dossier by subject instead of by
+model: native formats, chat templates, tool descriptions, structured
+output by grammar instead of by prompt, schemas and sampling. The most
+thorough dossier of all my runs, at four times the time.
+<!-- TODO: the run with tuned qwen4 settings (top_p 0.8, presence_penalty 1.5, draft_num_predict 2): time and parts -->
+
 ## Why not one agent?
 
 - **It doesn't fit, or not comfortably.** Twenty pages of 8,000
