@@ -166,6 +166,15 @@ in the check itself: sources cited in the text and still listed as "not
 used", and a citation in brackets that wasn't a file at all ("[General
 Reasoning/Extraction Rule]"). The check reports both now.
 
+**Same flow, same input, quite different results.** The flow is
+deterministic: the same documents, cut into the same parts, read in the
+same order, checked by the same code. What the models write in it isn't.
+With gemma4:12b, gemma4:26b and qwen4, 24, 17 and 35 of the 36 parts came
+back with something on the question; two dossiers were sorted by model,
+one by subject; one set aside eight sources, one none. The flow makes
+sure everything is read and checked. It doesn't make the answer. That's
+why the last step is code, and why the run record keeps every answer.
+
 **A dossier is only as good as its sources.** Mine mixed rules for the
 cloud APIs (`response_format`, `enable_thinking`) with rules for Ollama,
 because the sources did. The dossier says where each rule comes from.
