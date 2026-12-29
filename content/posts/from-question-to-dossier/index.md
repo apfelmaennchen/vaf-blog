@@ -189,6 +189,21 @@ one by subject; one set aside eight sources, one none. The flow makes
 sure everything is read and checked. It doesn't make the answer. That's
 why the last step is code, and why the run record keeps every answer.
 
+**Spend the big model on reading, not on writing.** I tried a small
+summarizer (gemma4:e4b) with a big writer. It saved no time: 4 minutes 23
+with gemma4:26b as writer, against 3 minutes 56 with gemma4:26b for both,
+because the 26B reads hardly slower and two models mean loading twice. And
+the dossier was the thinnest of all my runs. The e4b read the question too
+literally ("does not give general guidance for the requested models") and
+the writer believed it: eight sources set aside, three dropped without a
+word, among them two that every other dossier leaned on, and "no
+contradictions were found". The writer only sees what the summaries let
+through. With qwen4 as writer the dossier stopped mid-sentence, right
+where it was about to show Qwen's `<tool_call>` tag. Ollama's parser for
+qwen4 took the token in the text for a real tool call and dropped
+everything after it, without an error. The run record showed 5,056 tokens
+written for about 1,800 that arrived; VAF now warns about that.
+
 **A dossier is only as good as its sources.** Mine mixed rules for the
 cloud APIs (`response_format`, `enable_thinking`) with rules for Ollama,
 because the sources did. The dossier says where each rule comes from.
