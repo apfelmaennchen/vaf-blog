@@ -47,3 +47,17 @@ two `knowledge_search` calls, two context windows, one failed
 formats and Qwen's XML tags; Gemma's row a definition, Mistral a 2023
 fine-tune with the official docs unopened, nothing on structured output.
 [Session](sessions/2026-12-29_chat_same-question_gemma4-26b.json).
+
+## One agent with a big context (2026-12-29)
+
+An agent with only `list_files` and `read_file`, gemma4:26b, `num_ctx`
+131072, told to read every file before writing; the
+[agent file and prompt](long-context/). The documents are about 72,000
+tokens (434 chunks of about 166 tokens, from the flow's records).
+
+| Run | What happened | Where to check |
+|---|---|---|
+| no thinking, temperature 0.7 | `list_files`, then `read_file` on the first 5 files alphabetically, then the dossier at 20,023 tokens of prompt (round 6 of 40). 4 documents cited; the 19 unread under "Sources not used" with reasons ("too thin", "repeats information found in the Ollama guide"). | [session](sessions/2026-12-29_long-context_no-thinking_t07_gemma4-26b.json) |
+| no thinking, temperature 0.3 | The same 5 files, the same order, 20,000 tokens of prompt; the same pattern of reasons for unread files. | [session](sessions/2026-12-29_long-context_no-thinking_t03_gemma4-26b.json) |
+| thinking, temperature 0.3 | A numbered list of the 24 files in its thinking, "Next file: …"; 22 read, *Guaranteed JSON …* and *google-functiongemma-270m-it* not, then "I have read all 24 files"; both set aside ("only repeats others", "too thin"). 15 cited, 8 set aside; sections on structured output and format drift; no contradictions. 24 model calls, 880,644 tokens read in all, largest prompt 72,768 (+8,538 out), 4 min 42 s. | [session](sessions/2026-12-29_long-context_thinking_t03_gemma4-26b.json) |
+| the flow, gemma4:26b for both, writer with thinking | Temperature 0.7: at 0.3 the writer's thinking looped ("Wait, I should check if I used …"); that attempt is at the end of the record, cancelled. 17 cited, 8 set aside (from summaries that said "nothing on the focus", among them the Mistral docs and the OceanToken guide), none forgotten, 1 cited and also named as not used; no contradictions. Writer: 7,714 tokens in, 10,595 out, 2 min 11 s. | [923b07df](runs/2026-12-29_synthesize_gemma4-26b_thinking-writer_923b07df.md) |

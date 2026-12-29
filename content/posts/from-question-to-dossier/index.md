@@ -132,6 +132,51 @@ Same lesson as with the book: the chat finds the headline and fills the
 rest with what sounds right. For "what's the gist?", 48 seconds is a
 good deal. For something you'll act on, read everything.
 
+## One agent with a big context
+
+The 24 documents come to about 72,000 tokens. So why not give one agent
+a 128k context and let it read them all? I wrote an agent with nothing
+but `list_files` and `read_file`, gemma4:26b, `num_ctx` 131072, and a
+prompt that said twice: read every file completely before you write
+anything. Then the same dossier structure as the flow.
+
+Without thinking it listed the 24 files, read the first five in
+alphabetical order, and wrote. Twice, at temperature 0.7 and 0.3, the
+same five files, the same 20,000 tokens of context. The dossier cited
+four documents. The other nineteen were under "Sources not used", each
+with a reason: "too thin", "repeats information found in the Ollama
+guide", "a model repository description". It had opened none of them.
+Qwen, a third of the question, was nearly missing.
+
+With thinking it made itself a numbered list of the 24 files and worked
+through it, "Next file: …". It read 22, then wrote "I have read all 24
+files". Two it had skipped were set aside as "only repeats others" and
+"too thin". One of them held the best measurement in the whole folder:
+0 of 10 valid JSON objects from a 0.5B model asked politely, 10 of 10
+with a grammar. 4 minutes 42, and the last call had 72,768 tokens of
+prompt.
+
+The dossier itself was about as good as the flow's: 15 sources cited
+against 14, two sections across the models where the flow had none. So I
+gave the flow's writer thinking too. It cited 17 and forgot none, at
+temperature 0.7; at 0.3 its thinking looped ("Wait, I should check if I
+used …") until I stopped it. Its largest prompt was 7,714 tokens.
+
+| | Agent, 128k, no thinking | Agent, 128k, thinking | Flow, writer thinking |
+|---|---|---|---|
+| Documents read | 5 of 24 | 22 of 24, says 24 | 24 of 24 |
+| Sources cited | 4 | 15 | 17 |
+| Largest prompt | 20,000 | 72,768 | 7,714 |
+| Says what it skipped | no | no | the check does |
+
+Three lessons. A big context doesn't make a model read: it decides for
+itself when it has enough, whatever the prompt says. It doesn't tell you
+what it left out, it gives reasons for it. And none of the three writers
+found a contradiction or brought back the two sources the summarizer had
+marked as off the question (the Mistral docs, Qwen's API guide). Only
+qwen4 as summarizer did, in the flow. What gets through to the writer is
+decided when the parts are read.
+
 ## What I learned on the way
 
 **The topic is the rater's yardstick.** My first run had a short topic,
