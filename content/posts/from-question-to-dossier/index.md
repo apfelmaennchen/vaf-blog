@@ -169,7 +169,11 @@ used …") until I stopped it. Its largest prompt was 7,714 tokens.
 | Largest prompt | 20,000 | 72,768 | 7,714 |
 | Says what it skipped | no | no | the check does |
 
-Three lessons. A big context doesn't make a model read: it decides for
+Four lessons. Reading in parts and writing from summaries is not worse
+than having everything in the context at once: with the same model the
+flow's dossier cited as many sources or more, at a tenth of the context,
+so it runs on a machine with far less memory. That's one question and one
+model, but I had expected the opposite. A big context doesn't make a model read: it decides for
 itself when it has enough, whatever the prompt says. It doesn't tell you
 what it left out, it gives reasons for it. And none of the three writers
 found a contradiction or brought back the two sources the summarizer had
