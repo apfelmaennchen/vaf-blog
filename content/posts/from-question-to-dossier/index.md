@@ -84,8 +84,9 @@ something on the question in 35 of 36 parts, where gemma4:26b found 17,
 cited every source, and sorted the dossier by subject instead of by
 model: native formats, chat templates, tool descriptions, structured
 output by grammar instead of by prompt, schemas and sampling. The most
-thorough dossier of all my runs, at four times the time.
-<!-- TODO: the run with tuned qwen4 settings (top_p 0.8, presence_penalty 1.5, draft_num_predict 2): time and parts -->
+thorough dossier of all my runs, at four times the time. With Qwen's
+recommended sampling and speculative decoding switched on, it took 15
+minutes 47: the model's size is the cost, not its settings.
 
 ## Why not one agent?
 
