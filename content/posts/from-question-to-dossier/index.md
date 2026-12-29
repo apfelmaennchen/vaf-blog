@@ -168,13 +168,20 @@ it read two files twice, read the first file again as "the twentieth",
 never opened one, and got another path wrong. "I have now read all 24
 files." It cited 11 sources.
 
-| | 26B, 128k, no thinking | 26B, 128k, thinking | e4b, 128k, thinking | Flow, 26B, writer thinking |
-|---|---|---|---|---|
-| Documents read | 5 of 24 | 22 of 24, says 24 | 22 of 24, says 24 | 24 of 24 |
-| Sources cited | 4 | 15 | 11 | 17 |
-| Largest prompt | 20,000 | 72,768 | 80,225 | 7,714 |
-| Time | 1 min | 4 min 42 | 2 min 9 | about 5 min |
-| Says what it skipped | no | no | no | the check does |
+qwen4, without thinking, was the only model that read everything: 24 of
+24, the long ones in several reads. Its introduction was the best of all
+my runs, sorting the documents by kind and naming where they disagree.
+Then the dossier broke off at "for Qwen, the \`", the same parser bug as
+in the flow. This time VAF said so, right above the answer: "The model
+wrote 6,074 tokens, but only about 364 arrived as text."
+
+| | 26B, 128k, no thinking | 26B, 128k, thinking | e4b, 128k, thinking | qwen4, 128k, no thinking | Flow, 26B, writer thinking |
+|---|---|---|---|---|---|
+| Documents read | 5 of 24 | 22 of 24, says 24 | 22 of 24, says 24 | 24 of 24 | 24 of 24 |
+| Sources cited | 4 | 15 | 11 | cut off | 17 |
+| Largest prompt | 20,000 | 72,768 | 80,225 | 83,259 | 7,714 |
+| Time | 1 min | 4 min 42 | 2 min 9 | 5 min 56 | about 5 min |
+| Says what it skipped | no | no | no | skipped nothing | the check does |
 
 Four lessons. Reading in parts and writing from summaries is not worse
 than having everything in the context at once: with the same model the
