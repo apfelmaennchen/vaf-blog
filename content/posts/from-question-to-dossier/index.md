@@ -167,6 +167,19 @@ in the check itself: sources cited in the text and still listed as "not
 used", and a citation in brackets that wasn't a file at all ("[General
 Reasoning/Extraction Rule]"). The check reports both now.
 
+**Quotation marks are a claim too.** The qwen4 dossiers put phrases in
+quotation marks that read like the sources' own words. Some were German
+translations of English sources. So the check now looks up every quote of
+three words or more in the file it is cited for, with a plain search and
+no model. On a rerun of the qwen4 dossier it flagged eight quotes, and
+none of them is in a source word for word. "significantly enhances
+function-calling accuracy" drops a word: the Gemma docs say "enhances its".
+"format this into an article" is real, but from another source than the
+one cited. The rest are the dossier's own short forms in quotation marks:
+"below 7B fragile", "0.5B copies, 1.5B judges". My first version searched
+the whole folder instead of the cited file and raised three false alarms,
+because the right passage wasn't among its ten hits.
+
 **Same flow, same input, quite different results.** The flow is
 deterministic: the same documents, cut into the same parts, read in the
 same order, checked by the same code. What the models write in it isn't.
