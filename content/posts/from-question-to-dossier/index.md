@@ -187,8 +187,9 @@ Four lessons. Reading in parts and writing from summaries is not worse
 than having everything in the context at once: with the same model the
 flow's dossier cited as many sources or more, at a tenth of the context,
 so it runs on a machine with far less memory. That's one question and one
-model, but I had expected the opposite. A big context doesn't make a model read: it decides for
-itself when it has enough, whatever the prompt says. It doesn't tell you
+model, but I had expected the opposite. A big context doesn't make a model read: gemma decided for
+itself when it had enough, whatever the prompt said; only qwen4 read it
+all. It doesn't tell you
 what it left out, it gives reasons for it. And none of the three writers
 found a contradiction or brought back the two sources the summarizer had
 marked as off the question (the Mistral docs, Qwen's API guide). Only
