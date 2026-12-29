@@ -162,12 +162,19 @@ gave the flow's writer thinking too. It cited 17 and forgot none, at
 temperature 0.7; at 0.3 its thinking looped ("Wait, I should check if I
 used …") until I stopped it. Its largest prompt was 7,714 tokens.
 
-| | Agent, 128k, no thinking | Agent, 128k, thinking | Flow, writer thinking |
-|---|---|---|---|
-| Documents read | 5 of 24 | 22 of 24, says 24 | 24 of 24 |
-| Sources cited | 4 | 15 | 17 |
-| Largest prompt | 20,000 | 72,768 | 7,714 |
-| Says what it skipped | no | no | the check does |
+And a small model with the big context? gemma4:e4b with thinking was the
+fastest of all, 2 minutes 9. It numbered the files too, then lost count:
+it read two files twice, read the first file again as "the twentieth",
+never opened one, and got another path wrong. "I have now read all 24
+files." It cited 11 sources.
+
+| | 26B, 128k, no thinking | 26B, 128k, thinking | e4b, 128k, thinking | Flow, 26B, writer thinking |
+|---|---|---|---|---|
+| Documents read | 5 of 24 | 22 of 24, says 24 | 22 of 24, says 24 | 24 of 24 |
+| Sources cited | 4 | 15 | 11 | 17 |
+| Largest prompt | 20,000 | 72,768 | 80,225 | 7,714 |
+| Time | 1 min | 4 min 42 | 2 min 9 | about 5 min |
+| Says what it skipped | no | no | no | the check does |
 
 Four lessons. Reading in parts and writing from summaries is not worse
 than having everything in the context at once: with the same model the
