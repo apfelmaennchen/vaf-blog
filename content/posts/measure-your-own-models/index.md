@@ -75,7 +75,7 @@ word. At 200 tokens a second that is 25 seconds, at 2,000 it is
 two and a half. For agents, reading speed often decides more than writing
 speed.
 
-Some rows from my computer (Ryzen AI Max+ 385, 64 GB, Vulkan):
+Some rows from my computer (Ryzen AI Max 385, 64 GB, Vulkan):
 
 | Model | Total cold / warm | Writing | Reading | Cities | Warmest |
 |---|---|---|---|---|---|

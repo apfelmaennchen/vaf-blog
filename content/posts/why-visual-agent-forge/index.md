@@ -79,7 +79,7 @@ What I learned there is the most useful thing I can pass on so far:
 ## What it is, and what it is not
 
 VAF is a forge and a lab, built and used by one person. It is tested on
-one computer (a Ryzen AI Max+ 385 with 64 GB); the automated tests run on
+one computer (a Ryzen AI Max 385 with 64 GB); the automated tests run on
 Linux, macOS and Windows. Expect rough edges, and files and settings that
 may still change before 0.1.0.
 

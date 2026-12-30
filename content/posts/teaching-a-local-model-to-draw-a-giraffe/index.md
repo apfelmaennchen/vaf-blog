@@ -193,5 +193,5 @@ The skill and the agent are below, for anyone who wants to try. A tool
 `render_svg` that takes SVG directly is on the roadmap.
 
 *Models: qwen4, qwen3.8:27b and gemma4 (12b, 26b) locally on a Ryzen AI
-Max+ 385 with 64 GB; inkling-2-small as a cloud model for comparison.
+Max 385 with 64 GB; inkling-2-small as a cloud model for comparison.
 Drawings re-rendered from the run records.*
