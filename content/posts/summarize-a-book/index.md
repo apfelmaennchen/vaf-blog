@@ -265,6 +265,6 @@ Every run and chat behind this post, with what was read and when: [the run recor
 
 New to VAF? [Getting started](https://github.com/apfelmaennchen/VisualAgentForge/blob/main/docs/getting-started.md) shows how to install it and set up a first project.
 
-Next post, in a week: from a question to a dossier, where this flow
+Next post: [from a question to a dossier](../from-question-to-dossier/), where this flow
 summarizes every document in a folder, and another one collects the
 documents first.

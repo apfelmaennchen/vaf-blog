@@ -135,8 +135,13 @@ full tables are in the
 the reports in this blog's
 [evidence folder](https://github.com/apfelmaennchen/vaf-blog/tree/main/benchmarks/strix-halo-npu).
 
-All runs used Ubuntu's default IOMMU setting. Someone on Reddit asked
-whether `amd_iommu=off` changes the picture; I haven't tried it.
+All runs used Ubuntu's default IOMMU setting (no `amd_iommu` override,
+default domain type "Translated"), so the GPU figures alone were
+measured with the IOMMU on as well. Someone on Reddit asked whether
+`amd_iommu=off` changes the picture. It does, in one way for sure: the
+NPU driver needs the IOMMU, so without it there is no NPU. The open
+question is whether turning it off buys the GPU enough to be worth
+losing the NPU. I haven't measured that.
 
 ## What I learned
 
