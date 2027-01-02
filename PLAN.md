@@ -3,23 +3,37 @@
 Short posts; a bigger subject becomes a series. Drafts are in `content/posts/` with `draft: true`.
 
 ## Order
-1. Why I built Visual Agent Forge, and a first pre-release
-2. Summarizing a book with a local model: Summarize a document, map-reduce, why not RAG (draft)
-3. From a question to a dossier: Collect sources and Synthesize documents (draft)
-4. Teaching Collect sources to find papers: Build a flow, with the OpenAlex extension as the example (draft)
-5. RAG with a local model: asking the knowledge base (plan below, not written yet)
-6. The chat and Trico (plan below, not written yet)
-7. Which local model for your agents? Measure it on your own computer (`vaf bench`, draft)
 
-Later: Teaching a local model to draw a giraffe (draft).
+The folder name is the post's address (`/posts/<folder>/`): folders are not numbered or renamed,
+the order is the `date` in the front matter. Update this table when a date or a draft changes.
+
+| # | Date | Status | Folder | Post |
+|---|---|---|---|---|
+| 1 | 2026-12-15 | published | `why-visual-agent-forge` | Why I built Visual Agent Forge, and a first pre-release |
+| 2 | 2026-12-27 | published | `summarize-a-book` | Summarizing a book with a local model: Summarize a document, map-reduce, why not RAG |
+| 3 | 2027-01-02 | draft | `from-question-to-dossier` | From a question to a dossier: Collect sources and Synthesize documents |
+| 4 | 2027-01-06 | draft | `from-ollama-to-the-npu` | From Ollama to the NPU: Gufo, the VAF Router, FastFlowLM, two models side by side |
+| 5 | 2027-01-10 | draft | `build-a-flow` | Teaching Collect sources to find papers: Build a flow, with the OpenAlex extension as the example |
+| 6 | 2027-01-17 | draft | `measure-your-own-models` | Which local model for your agents? Measure it on your own computer (`vaf bench`) |
+| 7 | 2027-01-24 | draft | `code-bench` | All tests passed. The code was wrong. (code bench) |
+| – | – | plan below | – | RAG with a local model: asking the knowledge base |
+| – | – | plan below | – | The chat and Trico |
+| – | 2026-12-22 (to redate) | draft, later | `teaching-a-local-model-to-draw-a-giraffe` | Teaching a local model to draw a giraffe |
+
+To list the folders by date with their state, in this repo:
+
+```
+for f in content/posts/*/index.md; do printf "%s  %-6s  %s\n" "$(grep -m1 '^date:' $f | cut -d' ' -f2)" "$(grep -m1 '^draft:' $f | cut -d' ' -f2)" "$(basename $(dirname $f))"; done | sort
+```
 
 ## Across the series
 
-- **One topic, one project.** Posts 3 to 6 work on the same knowledge folder: prompts for local
-  models. Post 3 collects it (*Collect sources*, *Synthesize documents*), post 4 extends the flow
-  with OpenAlex and adds papers to it, post 5 asks questions against it (RAG), post 6 asks Trico
-  about it. The runs for these posts are made on that folder, so the reader sees one project grow.
-  Post 2 (the book) stands apart: a book is the clearer test for reading everything.
+- **One topic, one project.** The dossier, build-a-flow, RAG and Trico posts work on the same
+  knowledge folder: prompts for local models. The dossier post collects it (*Collect sources*,
+  *Synthesize documents*), build-a-flow extends the flow with OpenAlex and adds papers to it, the
+  RAG post asks questions against it, the Trico post asks Trico about it. The runs for these posts
+  are made on that folder, so the reader sees one project grow. The book post stands apart (a
+  book is the clearer test for reading everything), and so does the NPU post.
 - **Getting started from the VAF docs, not the blog.** Each post that says "try it" links to
   [Getting started](https://github.com/apfelmaennchen/VisualAgentForge/blob/main/docs/getting-started.md)
   for installing VAF and the first project, in one line near its end ("New to VAF? Getting started shows how to
@@ -51,7 +65,7 @@ Later: Teaching a local model to draw a giraffe (draft).
 - Two bugs a side quest found (the giraffe)
 - Why flows, not one agent: what local models do wrong in long loops
 
-## Plan: RAG with a local model (post 5)
+## Plan: RAG with a local model
 
 Picks up where the posts before end: the knowledge folder *Collect sources* filled (papers on
 prompts for local models, with the OpenAlex extension). Same light style; measured, with how to
@@ -80,10 +94,10 @@ repeat it. The book post said what RAG is not for (summaries); this one is what 
   (spreadsheets, a flow), a question whose words are in no document.
 - Material: `docs/concepts/knowledge.md` (How it works, Measuring the search, Weighting the two
   sides), `docs/reference/model_benchmarks.md` (Reranking, 2026-11-16), the test sets in
-  `tests/data/`. To measure before writing: a few questions on the folder from post 3, with and
+  `tests/data/`. To measure before writing: a few questions on the folder from the dossier post, with and
   without reranking, and one in English against German documents.
 
-## Plan: the chat and Trico (post 6)
+## Plan: the chat and Trico
 
 The flows posts all said "or ask Trico"; this one introduces the chat itself. Light style, with
 sessions to show.

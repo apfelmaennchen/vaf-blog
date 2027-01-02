@@ -1,6 +1,6 @@
 ---
 title: "From Ollama to the NPU, one detour at a time"
-date: 2027-01-02
+date: 2027-01-06
 tags: [visual agent forge, local models, ollama, gufo, fastflowlm, npu, strix halo]
 image: "gemma26b-neighbours.png"
 draft: true

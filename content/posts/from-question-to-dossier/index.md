@@ -172,11 +172,11 @@ as the flow.
   parser bug as below. This time VAF said so, right above the answer:
   "The model wrote 6,074 tokens, but only about 364 arrived as text."
 
-Then I gave the flow's writer thinking too. It cited 17 and forgot
-none, at temperature 0.7. At 0.3 its thinking looped ("Wait, I should
-check if I used …") until I stopped it.
+Then I gave the flow's writer thinking too. At temperature 0.7 it
+cited 17 and forgot none, in about 6 minutes for the whole flow. At 0.3 its thinking
+looped ("Wait, I should check if I used …") until I stopped it.
 
-| | 26B, 128k, no thinking | 26B, 128k, thinking | e4b, 128k, thinking | qwen4, 128k, no thinking | Flow, 26B, writer thinking |
+| | 26B, 128k, no thinking | 26B, 128k, thinking | e4b, 128k, thinking | qwen4, 128k, no thinking | Flow, 26B, writer thinking, 0.7 |
 |---|---|---|---|---|---|
 | Documents read | 5 of 24 | 22 of 24, says 24 | 22 of 24, says 24 | 24 of 24 | 24 of 24 |
 | Sources cited | 4 | 15 | 11 | cut off | 17 |
@@ -196,13 +196,14 @@ What I take from it:
 - **The writer can't bring back what the summarizer dropped.** None of
   the gemma writers found a real contradiction (the e4b named two ways
   to the same goal as one), or used the two sources the summarizer had
-  marked as off the question (the Mistral docs, OceanToken's guide to
+  marked as off the question in the flow runs (the Mistral docs, OceanToken's guide to
   Qwen function calling). Only qwen4 as summarizer did, in the flow. What gets
   through is decided when the parts are read.
 
 ## What I learned on the way
 
-**The topic is the rater's yardstick.** My first run had a short topic,
+**The topic is the rater's yardstick.** My very first collection, before
+the folder above, had a short topic,
 and queries a model had suggested from its own training: "Llama 3 and
 Mistral", for a question about Qwen and Gemma. The rater was generous
 and I was lazy. I took the pre-filled list as it was, including a
@@ -241,8 +242,8 @@ translations of English sources. So the check now looks up every quote
 of three words or more in the file it is cited for: a plain search, no
 model. On a rerun of the qwen4 dossier it flagged eight quotes, and
 none of them is in a source word for word. "significantly enhances
-function-calling accuracy" drops a word, the Gemma docs say "enhances
-its". "format this into an article" is real, but from another source
+function-calling accuracy" drops a word: the Gemma docs say "significantly
+enhances its function-calling accuracy". "format this into an article" is real, but from another source
 than the one cited. The rest are the dossier's own short forms in
 quotation marks: "below 7B fragile", "0.5B copies, 1.5B judges". My
 first version searched the whole folder instead of the cited file and
