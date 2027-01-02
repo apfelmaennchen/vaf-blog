@@ -2,7 +2,7 @@
 title: "From a question to a dossier: two flows instead of one agent"
 date: 2027-01-02
 tags: [flows, research, knowledge base, local models]
-draft: true
+draft: false
 ---
 
 "Find out what the web says about prompts for local models and write me
