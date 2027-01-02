@@ -1,6 +1,6 @@
 ---
 title: "From a question to a dossier: two flows instead of one agent"
-date: 2027-01-03
+date: 2027-01-02
 tags: [flows, research, knowledge base, local models]
 draft: true
 ---
@@ -181,7 +181,7 @@ check if I used …") until I stopped it.
 | Documents read | 5 of 24 | 22 of 24, says 24 | 22 of 24, says 24 | 24 of 24 | 24 of 24 |
 | Sources cited | 4 | 15 | 11 | cut off | 17 |
 | Largest prompt | 20,000 | 72,768 | 80,225 | 83,259 | 7,714 |
-| Time | 1 min | 4 min 42 | 2 min 9 | 5 min 56 | about 5 min |
+| Time | 1 min | 4 min 42 | 2 min 9 | 5 min 56 | about 6 min |
 | Says what it skipped | no | no | no | skipped nothing | the check does |
 
 What I take from it:
@@ -194,9 +194,10 @@ What I take from it:
   when it had enough, whatever the prompt said. Only qwen4 read it all.
 - **It doesn't tell you what it left out.** It gives reasons for it.
 - **The writer can't bring back what the summarizer dropped.** None of
-  the gemma writers found a contradiction or the two sources the
-  summarizer had marked as off the question (the Mistral docs, Qwen's
-  API guide). Only qwen4 as summarizer did, in the flow. What gets
+  the gemma writers found a real contradiction (the e4b named two ways
+  to the same goal as one), or used the two sources the summarizer had
+  marked as off the question (the Mistral docs, OceanToken's guide to
+  Qwen function calling). Only qwen4 as summarizer did, in the flow. What gets
   through is decided when the parts are read.
 
 ## What I learned on the way
@@ -300,7 +301,8 @@ Every run behind this post, the chats included: [the run records and the session
 
 New to VAF? [Getting started](https://github.com/apfelmaennchen/VisualAgentForge/blob/main/docs/getting-started.md) shows how to install it and set up a first project.
 
-One thing *Collect sources* doesn't do yet: look for scholarly papers.
-The web search finds blogs about a study more easily than the study.
-Next post: [teaching it to find papers](../build-a-flow/), with a flow
-that builds flows.
+Since I ran these, *Collect sources* has learned one more thing: with
+*Also scholarly papers (OpenAlex)* it searches open access papers too,
+not only the web, which finds blogs about a study more easily than the
+study. How that option came in, built by a flow that builds flows, is a
+post of its own.
