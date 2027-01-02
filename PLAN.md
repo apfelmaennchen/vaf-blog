@@ -11,7 +11,7 @@ the order is the `date` in the front matter. Update this table when a date or a 
 |---|---|---|---|---|
 | 1 | 2026-12-15 | published | `why-visual-agent-forge` | Why I built Visual Agent Forge, and a first pre-release |
 | 2 | 2026-12-27 | published | `summarize-a-book` | Summarizing a book with a local model: Summarize a document, map-reduce, why not RAG |
-| 3 | 2027-01-02 | draft | `from-question-to-dossier` | From a question to a dossier: Collect sources and Synthesize documents |
+| 3 | 2027-01-02 | published | `from-question-to-dossier` | From a question to a dossier: Collect sources and Synthesize documents |
 | 4 | 2027-01-06 | draft | `from-ollama-to-the-npu` | From Ollama to the NPU: Gufo, the VAF Router, FastFlowLM, two models side by side |
 | 5 | 2027-01-10 | draft | `build-a-flow` | Teaching Collect sources to find papers: Build a flow, with the OpenAlex extension as the example |
 | 6 | 2027-01-17 | draft | `measure-your-own-models` | Which local model for your agents? Measure it on your own computer (`vaf bench`) |
